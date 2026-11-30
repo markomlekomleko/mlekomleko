@@ -30,18 +30,13 @@ export default async function AboutPage() {
   const localize = await getLocalize();
   return localize((
     <div className="content-page about-page">
-      <header className="content-band content-hero">
-        <div className="page-shell content-split">
-          <div className="page-heading about-intro">
-            <p className="eyebrow">O nama</p>
-            <h1>Dobro mleko ne bi trebalo da bude teško pronaći.</h1>
-            <p className="lead">Zato je nastalo Mleko i Mleko.</p>
-            <p className="content-text">Povezujemo domaće proizvođače sa ljudima koji žele pravo, sveže i punomasno mleko, bez potrebe da sami odlaze na farmu. Biramo proizvođače, organizujemo redovne kontrole i brinemo da mleko stigne do tvojih vrata.</p>
-            <div className="button-row"><a className="button" href="/prodavnica">Izaberi svoje mleko</a><a className="button secondary" href="/analize">Pogledaj analize</a></div>
-          </div>
-          <figure className="content-media">
-            <img className="sub-hero-art" src="/images/crtezi/domacin.webp" alt="Nasmejani domaćin drži kantu mleka" width="1200" height="900" />
-          </figure>
+      <header className="content-band content-hero about-story">
+        <div className="page-shell page-heading about-intro">
+          <p className="eyebrow">O nama</p>
+          <h1>Vraćamo mleko njegovim korenima.</h1>
+          <p className="lead">Bliže farmi. Bliže prirodi. Bliže tebi.</p>
+          <p className="content-text">Verujemo da svako zaslužuje da zna odakle dolazi mleko koje pije. Zato sarađujemo sa domaćim proizvođačima, redovno kontrolišemo kvalitet mleka i stvaramo kraći put od farme do tvog doma. Podržavamo ljude koji proizvode hranu i gradimo poverenje sa onima koji je biraju.</p>
+          <div className="button-row"><a className="button" href="#farmeri">Upoznaj naše farme</a><a className="button secondary" href="/analize">Pogledaj analize</a></div>
         </div>
       </header>
 
