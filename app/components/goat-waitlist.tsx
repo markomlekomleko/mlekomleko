@@ -3,7 +3,7 @@
 import { useLocalize, useLocale } from "@/app/lib/i18n/client";
 import { useRef, useState, type FormEvent } from "react";
 import { fetchJson } from "../lib/frontend";
-import { goatMilkPhotos } from "../lib/milk-media";
+import { goatMilkPhoto } from "../lib/milk-media";
 import Image from "next/image";
 
 /**
@@ -17,7 +17,6 @@ export function GoatWaitlistCard() {
   const locale = useLocale();
   const [state, setState] = useState<"idle" | "busy" | "sent">("idle");
   const [error, setError] = useState("");
-  const [photo, setPhoto] = useState<(typeof goatMilkPhotos)[number]>(goatMilkPhotos[0]);
   const submitting = useRef(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -40,23 +39,8 @@ export function GoatWaitlistCard() {
 
   return localize((
     <article className="configurator configurator-card goat-waitlist" data-kind="goat" data-available="false">
-      <div className="goat-waitlist-gallery">
-        <div className="configurator-media">
-          <Image src={photo.src} alt={photo.alt} width={960} height={960} sizes="(min-width: 1024px) 540px, (min-width: 720px) 48vw, 92vw" />
-        </div>
-        <div className="goat-waitlist-thumbnails">
-          {goatMilkPhotos.map((option) => (
-            <button
-              key={option.src}
-              type="button"
-              aria-label={option.alt}
-              aria-pressed={photo.src === option.src}
-              onClick={() => setPhoto(option)}
-            >
-              <Image src={option.src} alt="" width={48} height={48} />
-            </button>
-          ))}
-        </div>
+      <div className="configurator-media">
+        <Image src={goatMilkPhoto.src} alt={goatMilkPhoto.alt} width={960} height={960} sizes="(min-width: 1024px) 540px, (min-width: 720px) 48vw, 92vw" />
       </div>
       <div className="configurator-body">
         <div className="configurator-head">

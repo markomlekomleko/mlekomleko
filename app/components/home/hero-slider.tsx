@@ -68,7 +68,7 @@ const slides: readonly Slide[] = [
   },
   {
     image: "/images/hero/kozje-mleko-staklo.webp",
-    focus: "35% 50%",
+    focus: "35% 10%",
     mobileFocus: "35% 50%",
     alt: "Staklena flaša mleka sa crnim čepom pored mlekomata",
     title: "Pravo mleko zaslužuje staklo.",

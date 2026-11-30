@@ -1,4 +1,4 @@
-import { goatMilkPhotos, isBundledMilkImage, milkKind, storefrontMilkImage } from "./milk-media";
+import { goatMilkPhoto, isBundledMilkImage, milkKind, storefrontMilkImage } from "./milk-media";
 import { intlLocales, type Locale } from "./i18n/routing";
 export type PurchaseType = "one_time" | "subscription";
 export type DeliveryCadence = "weekly" | "biweekly";
@@ -215,11 +215,10 @@ export function normalizeProduct(value: unknown): Product {
 
   const catalogImage = textValue(item.imageUrl, item.image_url);
   const kind = milkKind({ slug, name });
-  const imageUrl = storefrontMilkImage(catalogImage) || (kind === "goat" ? goatMilkPhotos[0].src : "");
+  const imageUrl = kind === "goat" ? goatMilkPhoto.src : storefrontMilkImage(catalogImage);
   const uploadedGallery = Array.isArray(item.gallery)
     ? item.gallery.filter((url): url is string => typeof url === "string" && !isBundledMilkImage(url))
     : [];
-  const bundledGallery = imageUrl === goatMilkPhotos[0].src ? goatMilkPhotos.slice(1).map(({ src }) => src) : [];
 
   return {
     id,
@@ -249,11 +248,13 @@ export function normalizeProduct(value: unknown): Product {
     subscriptionPriceRsd:
       directSubscriptionPrice || minorSubscriptionPrice / 100 || priceRsd,
     compareAtPriceRsd: compareAtMinor > 0 ? compareAtMinor / 100 : null,
-    // Replace legacy milk artwork and retain photos uploaded through admin.
+    // Show the selected goat photo on every storefront entry point.
     imageUrl,
-    gallery: [...new Set([...uploadedGallery, ...bundledGallery])].filter((url) => url !== imageUrl),
+    gallery: kind === "goat" ? [] : [...new Set(uploadedGallery)].filter((url) => url !== imageUrl),
     ingredients: textValue(item.ingredients), allergens: textValue(item.allergens), nutrition: item.nutrition && typeof item.nutrition === "object" ? item.nutrition as Record<string,string> : {}, inventoryEnabled: Boolean(item.inventoryEnabled), salePriceMinor: item.salePriceMinor == null ? null : Number(item.salePriceMinor), saleSubscriptionPriceMinor: item.saleSubscriptionPriceMinor == null ? null : Number(item.saleSubscriptionPriceMinor), saleStartsAt: typeof item.saleStartsAt === "string" ? item.saleStartsAt : null, saleEndsAt: typeof item.saleEndsAt === "string" ? item.saleEndsAt : null,
-    imageAlt: imageUrl !== catalogImage
+    imageAlt: kind === "goat"
+      ? goatMilkPhoto.alt
+      : imageUrl !== catalogImage
       ? `Fotografija proizvoda ${name}`
       : textValue(item.imageAlt, item.image_alt, `Fotografija proizvoda ${name}`),
     badge: textValue(item.badge),

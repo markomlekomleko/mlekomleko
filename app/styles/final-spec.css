@@ -289,28 +289,6 @@
   height: 100%;
   object-fit: cover;
 }
-.goat-waitlist-thumbnails {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  padding: 8px;
-  background: var(--kind-ground);
-  border-bottom: 2px solid var(--navy);
-}
-.goat-waitlist-thumbnails button {
-  display: grid;
-  padding: 2px;
-  border: 2px solid transparent;
-  border-radius: 6px;
-  background: transparent;
-  cursor: pointer;
-}
-.goat-waitlist-thumbnails button[aria-pressed="true"],
-.goat-waitlist-thumbnails button:hover {
-  border-color: var(--navy);
-}
-.goat-waitlist-thumbnails img { border-radius: 2px; }
-
 .configurator-receipt[data-subscription] .configurator-package-total {
   margin-block: 3px;
   padding: 9px 10px;
