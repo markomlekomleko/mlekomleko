@@ -14,7 +14,7 @@ export function toCyrillic(text: string): string {
   return text.split(codeToken).map((piece, index) => (index % 2 ? piece : transliterate(piece))).join("");
 }
 function transliterate(text: string): string {
-  return text.replace(/%[sd]|https?:\/\/\S+|[\w.+-]+@[\w.-]+\.[a-z]+|Instagram|TikTok|WhatsApp|Google|RSD|EUR|IBAN|PIB|SKU|SMS|Email|email|DŽ|Dž|dž|LJ|Lj|lj|NJ|Nj|nj|[a-zčćšđž]/gi, part => {
+  return text.replace(/%[sd]|https?:\/\/\S+|[\w.+-]+@[\w.-]+\.[a-z]+|Instagram|TikTok|WhatsApp|Google|RSD|EUR|IBAN|PIB|\bSKU\b|SMS|Email|email|DŽ|Dž|dž|LJ|Lj|lj|NJ|Nj|nj|[a-zčćšđž]/gi, part => {
     if (part === "Email") return "Имејл";
     if (part === "email") return "имејл";
     const digraphs: Record<string, string> = { dž: "џ", lj: "љ", nj: "њ" };

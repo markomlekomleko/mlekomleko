@@ -172,6 +172,7 @@ test("announcement has one editable localized message, with optional link, and a
 
 // Interface translation must not change commerce values or destinations.
 test("translations preserve dynamic values, external URLs, APIs and assets", () => {
+  expect(toCyrillic("laboratorijsku analizu, SKU")).toBe("лабораторијску анализу, SKU");
   expect(toCyrillic("Čaša, sveže, džem, Ljubav, NJIVA, Email: test@example.com — Mleko i Mleko")).toBe("Чаша, свеже, џем, Љубав, ЊИВА, Имејл: test@example.com — Млеко и Млеко");
   expect(translate("Novi kod za 30 s", "en")).toBe("New code in 30 s");
   for (const locale of languages) {
