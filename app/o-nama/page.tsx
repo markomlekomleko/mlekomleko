@@ -33,7 +33,7 @@ export default async function AboutPage() {
       <header className="content-band content-hero about-story">
         <div className="page-shell page-heading about-intro">
           <p className="eyebrow">O nama</p>
-          <h1>Vraćamo mleko njegovim korenima.</h1>
+          <h1><span>Vraćamo mleko</span> <span>njegovim korenima.</span></h1>
           <p className="lead">Bliže farmi. Bliže prirodi. Bliže tebi.</p>
           <p className="content-text">Verujemo da svako zaslužuje da zna odakle dolazi mleko koje pije. Zato sarađujemo sa domaćim proizvođačima, redovno kontrolišemo kvalitet mleka i stvaramo kraći put od farme do tvog doma. Podržavamo ljude koji proizvode hranu i gradimo poverenje sa onima koji je biraju.</p>
           <div className="button-row"><a className="button" href="#farmeri">Upoznaj naše farme</a><a className="button secondary" href="/analize">Pogledaj analize</a></div>
