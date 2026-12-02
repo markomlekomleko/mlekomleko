@@ -1,6 +1,8 @@
 // Serbian Latin source copy → [English, Russian] for the final site specification
 // (19 Nov 2026). Merged into the main catalogue in translate.ts.
 export const specCatalog: Record<string, readonly [string, string]> = {
+  "Otvori originalni PDF ↗": ["Open original PDF ↗", "Открыть оригинал PDF ↗"],
+  "Somatske ćelije · {0} · {1}": ["Somatic cells · {0} · {1}", "Соматические клетки · {0} · {1}"],
   // Header, top bar, footer
   "Analize": ["Lab results", "Анализы"],
   "nedelja": ["Sunday", "воскресенье"],
