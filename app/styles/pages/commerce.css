@@ -193,6 +193,20 @@
   background: var(--alt);
 }
 
+.product-gallery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.product-gallery img {
+  width: min(180px, calc((100% - 12px) / 2));
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  background: #f2f0f4;
+}
+
 .product-detail-media > img {
   width: 100%;
   max-width: none;

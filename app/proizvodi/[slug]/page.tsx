@@ -20,7 +20,7 @@ const loadProduct = cache(async (slug: string) => {
 });
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const product = await loadProduct((await params).slug);
+  const product = normalizeProduct(await loadProduct((await params).slug));
   const path = `/proizvodi/${encodeURIComponent(product.slug)}`;
   const title = product.seoTitle || product.name;
   const description = product.seoDescription || product.shortDescription;
@@ -70,7 +70,7 @@ export default async function ProductPage({
     "@id": `${productUrl}#product`,
     name: product.name,
     description: product.description || product.shortDescription,
-    image: product.imageUrl ? [absoluteUrl(product.imageUrl)] : undefined,
+    image: product.imageUrl ? [product.imageUrl, ...(product.gallery ?? [])].map(absoluteUrl) : undefined,
     sku: product.id,
     brand: { "@type": "Brand", name: "Mleko i Mleko" },
     offers: {

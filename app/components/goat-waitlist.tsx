@@ -5,6 +5,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { fetchJson } from "../lib/frontend";
 import { goatMilkPhoto } from "../lib/milk-media";
 import Image from "next/image";
+import { ProductGallery } from "./product-gallery";
 
 /**
  * Goat milk is not on sale right now (spec 19 Nov 2026, §5). Its card stays in the shop,
@@ -43,6 +44,7 @@ export function GoatWaitlistCard() {
         <Image src={goatMilkPhoto.src} alt={goatMilkPhoto.alt} width={960} height={960} sizes="(min-width: 1024px) 540px, (min-width: 720px) 48vw, 92vw" />
       </div>
       <div className="configurator-body">
+        <ProductGallery images={goatMilkPhoto.gallery} name="Kozje mleko" />
         <div className="configurator-head">
           <h3 className="configurator-title">Kozje mleko</h3>
           <p className="goat-waitlist-badge">Sezonski nedostupno</p>

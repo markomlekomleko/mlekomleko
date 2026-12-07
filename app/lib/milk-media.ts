@@ -7,10 +7,21 @@ export function milkKind(product: { slug: string; name: string }): MilkKind | nu
   return null;
 }
 
-export const cowMilkPhoto = "/images/catalog/kravlje-mleko-studio.webp";
+export const cowMilkPhoto = {
+  src: "/images/catalog/kravlje-mleko-foto-1.webp",
+  alt: "Staklena flaša kravljeg mleka sa belim čepom",
+  gallery: [
+    "/images/catalog/kravlje-mleko-foto-2.webp",
+    "/images/catalog/kravlje-mleko-foto-3.webp",
+  ],
+} as const;
 export const goatMilkPhoto = {
-  src: "/images/catalog/kozje-mleko-kod-mlekomata.webp",
-  alt: "Flaša kozjeg mleka pored mlekomata",
+  src: "/images/catalog/kozje-mleko-foto-1.webp",
+  alt: "Staklena flaša kozjeg mleka sa crnim čepom",
+  gallery: [
+    "/images/catalog/kozje-mleko-foto-2.webp",
+    "/images/catalog/kozje-mleko-foto-3.webp",
+  ],
 } as const;
 
 const legacyMilkImage = /^\/images\/(?:catalog|demo)\/(kravlje|kozje)-mleko(?:-v2|-studio)?\.(?:webp|avif|jpe?g)$/;
@@ -21,6 +32,6 @@ export function isBundledMilkImage(url: string) {
 
 export function storefrontMilkImage(url: string) {
   const bundled = url.match(legacyMilkImage);
-  if (bundled) return bundled[1] === "kravlje" ? cowMilkPhoto : goatMilkPhoto.src;
+  if (bundled) return bundled[1] === "kravlje" ? cowMilkPhoto.src : goatMilkPhoto.src;
   return isBundledMilkImage(url) ? "" : url;
 }

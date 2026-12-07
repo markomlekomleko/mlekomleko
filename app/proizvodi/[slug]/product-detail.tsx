@@ -1,5 +1,6 @@
 "use client";
 
+import { ProductGallery } from "@/app/components/product-gallery";
 import { useLocalize, useLocale } from "@/app/lib/i18n/client";
 /* eslint-disable @next/next/no-img-element -- Optimised catalog images and admin-managed image URLs are served directly. */
 
@@ -75,7 +76,7 @@ export function ProductDetail({
               <div className="product-placeholder">Fotografija uskoro</div>
             )}
           </div>
-          {product.gallery?.length ? <div className="product-gallery" style={{display:"flex",gap:12,overflowX:"auto"}}>{product.gallery.map((url,i)=><img key={`${url}-${i}`} src={url} alt={`${product.name} — fotografija ${i+2}`} width={180} height={180} loading="lazy" style={{objectFit:"contain",borderRadius:0}} />)}</div> : null}
+          <ProductGallery images={product.gallery ?? []} name={product.name} />
           {product.ingredients || product.allergens || Object.keys(product.nutrition ?? {}).length ? <section className="admin-panel"><h2>Deklaracija</h2>{product.ingredients?<p>Sastojci: {product.ingredients}</p>:null}{product.allergens?<p><strong>Alergeni: {product.allergens}</strong></p>:null}{Object.keys(product.nutrition??{}).length?<table><caption>Nutritivne vrednosti na 100 ml/g</caption><tbody>{Object.entries(product.nutrition??{}).map(([key,value])=><tr key={key}><th>{key}</th><td>{value}</td></tr>)}</tbody></table>:null}</section>:null}
           <div className="product-quick-facts">
             <span>

@@ -40,9 +40,9 @@ const reviews = [
  */
 const slides: readonly Slide[] = [
   {
-    image: "/images/hero/mleko.webp",
-    focus: "65% 50%",
-    alt: "Mleko se sipa u čašu",
+    image: "/images/hero/mleko-koje-znas.webp",
+    focus: "50% 15%",
+    alt: "Dete sa mlečnim brkovima drži dve flaše mleka",
     title: "Mleko koje znaš.",
     lead: "Domaće sirovo mleko direktno sa farme, poznatog porekla, redovno testirano i dostavljeno na tvoja vrata.",
     actions: [{ label: "Izaberi svoje mleko.", href: "/prodavnica" }],
@@ -56,9 +56,9 @@ const slides: readonly Slide[] = [
     actions: [{ label: "Pronađi svoj mlekomat.", href: "/gde-kupiti" }],
   },
   {
-    image: "/images/hero/paket.webp",
-    focus: "70% 60%",
-    alt: "Korpa sa staklenim flašama mleka i jedna flaša pored nje, na pragu kuće",
+    image: "/images/hero/ozbiljna-veza.webp",
+    focus: "50% 58%",
+    alt: "Mleko se iz dve staklene flaše sipa u dve čaše",
     title: "Ozbiljna veza ili avantura?",
     lead: "Izbor pretplate ili jednokratne kupovine.",
     actions: [
@@ -94,9 +94,9 @@ const slides: readonly Slide[] = [
     actions: [{ label: "Uveri se i ti", href: "/analize" }],
   },
   {
-    image: "/images/hero/utisci.webp",
-    focus: "50% 40%",
-    alt: "Porodica za doručkom, mama sipa mleko iz staklene flaše",
+    image: "/images/hero/utisci-mleko.webp",
+    focus: "50% 43%",
+    alt: "Dve staklene flaše mleka i dve šolje na stolu",
     title: "Vi najbolje pričate o nama.",
     lead: "Izdvojene recenzije sa Google mapa",
     frame: "reviews",
