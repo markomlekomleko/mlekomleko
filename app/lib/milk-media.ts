@@ -18,10 +18,7 @@ export const cowMilkPhoto = {
 export const goatMilkPhoto = {
   src: "/images/catalog/kozje-mleko-foto-1.webp",
   alt: "Staklena flaša kozjeg mleka sa crnim čepom",
-  gallery: [
-    "/images/catalog/kozje-mleko-foto-2.webp",
-    "/images/catalog/kozje-mleko-foto-3.webp",
-  ],
+  gallery: [],
 } as const;
 
 const legacyMilkImage = /^\/images\/(?:catalog|demo)\/(kravlje|kozje)-mleko(?:-v2|-studio)?\.(?:webp|avif|jpe?g)$/;
