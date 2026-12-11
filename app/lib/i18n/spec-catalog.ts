@@ -2,6 +2,7 @@
 // (19 Nov 2026). Merged into the main catalogue in translate.ts.
 export const specCatalog: Record<string, readonly [string, string]> = {
   "Otvori originalni PDF ↗": ["Open original PDF ↗", "Открыть оригинал PDF ↗"],
+  "Zavod za mlekarstvo · Sirovo kravlje mleko · {0}": ["Dairy Institute · Raw cow’s milk · {0}", "Институт молочного хозяйства · Сырое коровье молоко · {0}"],
   "Somatske ćelije · {0} · {1}": ["Somatic cells · {0} · {1}", "Соматические клетки · {0} · {1}"],
   // Header, top bar, footer
   "Analize": ["Lab results", "Анализы"],

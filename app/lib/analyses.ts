@@ -4,6 +4,18 @@ export type LabReport = ReportPage & { label: string; pdf?: string; pages?: read
 
 export const labReports: readonly LabReport[] = [
   {
+    src: "/images/analize/2026-12-10-zavod-za-mlekarstvo-1638-1.png",
+    width: 1075,
+    height: 1520,
+    label: "Zavod za mlekarstvo · Sirovo kravlje mleko · 10.12.2026.",
+    pdf: "/analize/2026-12-10-zavod-za-mlekarstvo-1638.pdf",
+    pages: [
+      { src: "/images/analize/2026-12-10-zavod-za-mlekarstvo-1638-1.png", width: 1075, height: 1520 },
+      { src: "/images/analize/2026-12-10-zavod-za-mlekarstvo-1638-2.png", width: 1075, height: 1520 },
+      { src: "/images/analize/2026-12-10-zavod-za-mlekarstvo-1638-3.png", width: 1075, height: 1520 },
+    ],
+  },
+  {
     "src": "/images/analize/2026-10-19-nivs-02-5875-1.png",
     "width": 918,
     "height": 1188,
