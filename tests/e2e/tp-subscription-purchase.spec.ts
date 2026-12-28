@@ -77,7 +77,7 @@ test("TP-2 subscription of 4 L: card, cart, checkout totals, first delivery date
   const created = page.waitForResponse(response => response.url().endsWith("/api/checkout") && response.request().method() === "POST");
   await page.getByRole("button", { name: cyr("Potvrdi porudžbinu") }).dblclick();
   const createdBody = await (await created).json();
-  await expect(page.getByRole("heading", { name: cyr("Hvala na porudžbini.") })).toBeVisible();
+  await expect(page.getByRole("heading", { name: cyr("Hvala na porudžbini.") })).toBeInViewport({ ratio: 1 });
   const confirmation = page.locator(".notice.success").first();
   await expect(confirmation).toContainText(cyr("Prva dostava:"));
   await expect(confirmation).toContainText(firstDelivery);

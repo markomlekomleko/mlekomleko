@@ -113,7 +113,7 @@ for (const locale of languages) test(`${locale}: purchase, calendar and email si
   expect(new Date(order.order.deliveryDate + "T12:00:00Z").getUTCDay()).toBe(5);
   expect(response.request().postDataJSON().items[0].purchaseType).toBe("subscription");
   expect(response.request().postDataJSON().customer.city).toBe("Beograd");
-  await expect(page.getByRole("heading", { name: t("Hvala na porudžbini.") })).toBeVisible();
+  await expect(page.getByRole("heading", { name: t("Hvala na porudžbini.") })).toBeInViewport({ ratio: 1 });
   await page.goto(localizedPath("/prijava", locale));
   await page.getByRole("button", { name: t("Napravi nalog"), exact: true }).click();
   await page.getByLabel(t("Email adresa")).fill(email);

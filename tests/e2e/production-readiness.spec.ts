@@ -97,7 +97,7 @@ test("mixed cart checkout, email registration and subscription mutation work", a
   const createdResponse = page.waitForResponse(response => response.url().endsWith("/api/checkout") && response.request().method() === "POST");
   await page.getByRole("button", { name: cyr("Potvrdi porudžbinu") }).click();
   expect((await (await createdResponse).json()).order.deliveryDate).toBe(selectedQuote.deliveryDate);
-  await expect(page.getByRole("heading", { name: cyr("Hvala na porudžbini.") })).toBeVisible();
+  await expect(page.getByRole("heading", { name: cyr("Hvala na porudžbini.") })).toBeInViewport({ ratio: 1 });
 
   await page.goto("/prijava");
   await page.getByRole("button", { name: cyr("Napravi nalog"), exact: true }).click();

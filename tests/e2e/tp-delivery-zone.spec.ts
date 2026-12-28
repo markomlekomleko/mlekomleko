@@ -84,7 +84,7 @@ test("TP-4c Novi Sad offers only Friday, Beograd offers Tuesday and Friday; a No
   await expect(page.locator("aside.cart-summary .delivery-summary")).toBeVisible();
   await page.locator('input[type="checkbox"][required]').check();
   await page.getByRole("button", { name: cyr("Potvrdi porudžbinu") }).click();
-  await expect(page.getByRole("heading", { name: cyr("Hvala na porudžbini.") })).toBeVisible();
+  await expect(page.getByRole("heading", { name: cyr("Hvala na porudžbini.") })).toBeInViewport({ ratio: 1 });
   const token = await adminToken(request);
   const [order] = await adminOrdersFor(request, token, customer.email);
   expect(weekdayOf(order.delivery_date)).toBe(5);
@@ -120,7 +120,7 @@ test("TP-4e a Cyrillic city order is placed and stored under the served city", a
   await page.getByRole("radio", { name: cyr("Utorak"), exact: true }).check();
   await page.locator('input[type="checkbox"][required]').check();
   await page.getByRole("button", { name: cyr("Potvrdi porudžbinu") }).click();
-  await expect(page.getByRole("heading", { name: cyr("Hvala na porudžbini.") })).toBeVisible();
+  await expect(page.getByRole("heading", { name: cyr("Hvala na porudžbini.") })).toBeInViewport({ ratio: 1 });
   const token = await adminToken(request);
   const [order] = await adminOrdersFor(request, token, customer.email);
   expect(weekdayOf(order.delivery_date)).toBe(2);

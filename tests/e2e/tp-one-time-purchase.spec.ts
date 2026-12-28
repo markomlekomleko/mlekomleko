@@ -70,7 +70,7 @@ test("TP-1 one-time purchase of 2 L: shop card, drawer, cart, checkout, confirma
   const checkoutRequests: { key: string | undefined }[] = [];
   page.on("request", req => { if (req.url().endsWith("/api/checkout") && req.method() === "POST") checkoutRequests.push({ key: req.headers()["idempotency-key"] }); });
   await submit.dblclick();
-  await expect(page.getByRole("heading", { name: cyr("Hvala na porudžbini.") })).toBeVisible();
+  await expect(page.getByRole("heading", { name: cyr("Hvala na porudžbini.") })).toBeInViewport({ ratio: 1 });
   expect(checkoutRequests.length, "a double click must send one checkout request").toBe(1);
   await noHorizontalScroll(page, "confirmation");
 
@@ -127,7 +127,7 @@ test("TP-1b one-time order: Tuesday can be chosen too, and rapid repeated submit
   const responses: Promise<string | undefined>[] = [];
   page.on("response", res => { if (res.url().endsWith("/api/checkout") && res.request().method() === "POST") responses.push(res.json().then(body => body.order?.id, () => undefined)); });
   await page.getByRole("button", { name: cyr("Potvrdi porudžbinu") }).evaluate((button: HTMLButtonElement) => { button.click(); button.click(); button.click(); });
-  await expect(page.getByRole("heading", { name: cyr("Hvala na porudžbini.") })).toBeVisible();
+  await expect(page.getByRole("heading", { name: cyr("Hvala na porudžbini.") })).toBeInViewport({ ratio: 1 });
   const token = await adminToken(request);
   const orders = await adminOrdersFor(request, token, customer.email);
   expect(orders).toHaveLength(1);

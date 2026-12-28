@@ -76,7 +76,7 @@ test("TP-6 purchase steps and account: no sideways scroll, primary buttons reach
   await page.locator(".calendar-trigger").click();
   await submit.click();
 
-  await expect(page.getByRole("heading", { name: cyr("Hvala na porudžbini.") })).toBeVisible();
+  await expect(page.getByRole("heading", { name: cyr("Hvala na porudžbini.") })).toBeInViewport({ ratio: 1 });
   await expectNoSideScroll(page, "confirmation");
   await expectTappable(page, page.getByRole("link", { name: cyr("Otvori nalog") }), "confirmation: open account");
 

@@ -100,6 +100,14 @@ export function CheckoutForm({ cities = DELIVERY_CITIES }: { cities?: readonly s
   const [placedQuote, setPlacedQuote] = useState<QuoteWithLoyalty | null>(null);
   const quote = quotedRequest === quoteKey ? quoted : null;
   const [quoteError, setQuoteError] = useState("");
+  const confirmationTitle = useRef<HTMLHeadingElement>(null);
+  // The confirmation is much shorter than the form it replaces, so without this a phone
+  // would keep its old scroll position and show only the footer.
+  useEffect(() => {
+    if (!result) return;
+    window.scrollTo({ top: 0, behavior: "instant" });
+    confirmationTitle.current?.focus({ preventScroll: true });
+  }, [result]);
   const promoTracked = useRef("");
   const checkoutTracked = useRef(false);
   const idempotencyKey = useRef<string | null>(null);
@@ -230,7 +238,7 @@ export function CheckoutForm({ cities = DELIVERY_CITIES }: { cities?: readonly s
       <div className="page-shell narrow checkout-page">
         <div className="notice success" role="status">
           <p className="eyebrow">Porudžbina je primljena</p>
-          <h1>Hvala na porudžbini.</h1>
+          <h1 ref={confirmationTitle} tabIndex={-1}>Hvala na porudžbini.</h1>
           <p>
             Porudžbina je sačuvana. Status i redovnu dostavu možeš da pratiš iz svog naloga.
             {result.order?.orderNumber || result.orderId || result.order?.id || result.id ? (
