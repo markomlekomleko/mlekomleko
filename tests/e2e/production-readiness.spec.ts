@@ -231,11 +231,11 @@ test("hero priorities remain visible and a custom milk selection survives the ca
   // "Izaberi svoje mleko" and is fully inside the first screen without waiting for the other slides' photos.
   await expect(page.locator(".hero-slider h1")).toBeAttached();
   await expect(page.locator(".hero-slide")).toHaveCount(8); // seven slides plus the copy of the first
-  await expect(page.locator(".hero-cta")).toContainText(cyr("Izaberi svoje mleko")); // after its emoji
-  await expect(page.locator(".hero-cta")).toBeInViewport({ ratio: 1 });
+  await expect(page.locator(".hero-slide[data-active] .hero-slide-action")).toContainText(cyr("Izaberi svoje mleko"));
+  await expect(page.locator(".hero-slide[data-active] .hero-slide-action")).toBeInViewport({ ratio: 1 });
   await expect(page.locator(".hero-slide[data-active] .hero-slide-image")).toBeAttached();
 
-  await page.locator(".hero-cta").click();
+  await page.locator(".hero-slide[data-active] .hero-slide-action").click();
   await expect(page).toHaveURL(/\/prodavnica$/);
   await expect(page.locator(".configurator").first()).toBeVisible();
 

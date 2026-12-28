@@ -17,8 +17,8 @@ test("the product page reaches price and purchase controls without a long scroll
   expect(image!.y).toBeGreaterThan(0);
   expect(image!.height).toBeLessThan(page.viewportSize()!.height * 0.75);
 
-  // Price and the add button are within one short scroll of the top.
-  const price = await page.locator(".configurator-price strong").first().boundingBox();
+  // The price of the chosen purchase type is within one short scroll of the top.
+  const price = await page.locator(".configurator button[aria-pressed=\"true\"] strong", { hasText: "RSD" }).first().boundingBox();
   expect(price!.y).toBeLessThan(page.viewportSize()!.height * 1.6);
 
   const add = page.locator(".configurator-actions button", { hasText: cyr("Napuni frižider") }).first();

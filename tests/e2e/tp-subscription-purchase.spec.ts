@@ -21,11 +21,10 @@ test("TP-2 subscription of 4 L: card, cart, checkout totals, first delivery date
   await expect(card.getByRole("button", { name: cyr("Pretplata") })).toHaveAttribute("aria-pressed", "true");
   await card.getByRole("button", { name: cyr("4 L"), exact: true }).click();
   const receipt = card.locator(".configurator-receipt");
-  await expect(receipt).toContainText(rsd(1000));
-  await expect(receipt).toContainText(rsd(350));
-  await expect(card.locator(".configurator-package-total")).toContainText(rsd(1350));
-  // Package line: 4 deliveries, 5.400 up front, first delivery date shown.
-  await expect(card.locator(".configurator-occurrences")).toContainText(rsd(5400));
+  // The card shows the whole package: 4 × (4 L × 250) of milk, 4 × 350 of delivery, 5.400 in total.
+  await expect(receipt).toContainText(rsd(4000));
+  await expect(receipt).toContainText(rsd(1400));
+  await expect(card.locator(".configurator-package-total")).toContainText(rsd(5400));
   // The date belongs to a city, so it appears only after the city is chosen.
   await page.locator(".delivery-city").getByRole("button", { name: cyr("Beograd") }).click();
   await expect(card.locator(".configurator-occurrences")).toContainText(formatDate(storefront.delivery.deliveryDate, "sr-cyrl"));
@@ -116,10 +115,10 @@ test("TP-2 subscription of 4 L: card, cart, checkout totals, first delivery date
   await expect(page.locator(".account-orders").first()).toContainText(rsd(5400));
 });
 
-test("TP-2b subscription: the shop card preselects the subscription and 2 L costs 500 + 350 per delivery, 3.400 for the package", async ({ page, context }) => {
+test("TP-2b subscription: the shop card preselects the subscription and 2 L costs 2.000 of milk and 1.400 of delivery, 3.400 for the package", async ({ page, context }) => {
   await freshIp(context);
   const card = await addMilkFromShop(page, { type: "subscription", litres: 2 });
-  await expect(card.locator(".configurator-receipt")).toContainText(rsd(500));
-  await expect(card.locator(".configurator-package-total")).toContainText(rsd(850));
-  await expect(card.locator(".configurator-occurrences")).toContainText(rsd(3400));
+  await expect(card.locator(".configurator-receipt")).toContainText(rsd(2000));
+  await expect(card.locator(".configurator-receipt")).toContainText(rsd(1400));
+  await expect(card.locator(".configurator-package-total")).toContainText(rsd(3400));
 });

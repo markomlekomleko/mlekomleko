@@ -287,7 +287,7 @@ test('Next renders the admin gate and real public product pages', async () => {
   // Next's root loading boundary can send headers before product lookup finishes.
   // Streamed notFound responses use 200 + noindex; non-streamed responses use 404.
   assert.ok([200, 404].includes(missing.status));
-  assert.match(missingHtml, /Ova stranica ne postoji/);
+  assert.match(missingHtml, /Ова страница не постоји/); // unprefixed URLs are Cyrillic
   assert.match(missingHtml, /<meta name="robots" content="noindex/);
   assert.equal((await api('/api/products/nepostojeci-proizvod')).status, 404);
 });
@@ -296,20 +296,18 @@ test('the redesigned homepage ships the headline, the poster and purchase naviga
   const response = await fetch(origin + '/');
   assert.equal(response.status, 200);
   const html = await response.text();
-  // Nothing in the first screen may wait for the hero video to decode.
-  assert.match(html, /<h1[^>]*id="hero-title"[^>]*>Jutro počinje ovde/);
-  assert.match(html, /scene-poster/);
-  assert.match(html, /href="#izaberite-mleko"/);
-  assert.match(html, /Izaberi svoje mleko/);
+  // The first slide is server-rendered: its headline, photograph and link need no script.
+  assert.match(html, /<h1[^>]*id="hero-title"[^>]*>Млеко које знаш/);
+  assert.match(html, /\/images\/hero\/mleko-koje-znas\.webp/);
+  assert.match(html, /href="\/prodavnica"/);
+  assert.match(html, /Изабери своје млеко/);
   assert.match(html, /id="offer-title"/);
-  assert.match(html, /Da li je mleko bezbedno i kako se koristi/);
-  for (const asset of ['/media/hero/poster-mobile.webp', '/media/hero/poster-desktop.webp', '/images/farma.webp']) {
+  assert.match(html, /id="faq-home-title"/);
+  for (const asset of ['/images/hero/mleko-koje-znas.webp', '/images/farma.webp']) {
     const image = await fetch(origin + asset);
     assert.equal(image.status, 200, asset);
     assert.match(image.headers.get('content-type'), /^image\//, asset);
   }
-  const video = await fetch(origin + '/media/hero/hero-desktop.mp4', { method: 'HEAD' });
-  assert.equal(video.status, 200);
 });
 
 test('subscription checkout, account login and versioned pause work with persistent data', async () => {
@@ -478,12 +476,12 @@ test('production CSP permits consented Google and Meta transports without broad 
 });
 
 test('localized pages ship translated HTML, canonical alternatives, schema and noindex for private pages', async () => {
-  for (const [prefix, lang, title] of [['/en', 'en', 'Shop'], ['/ru', 'ru', 'Магазин'], ['/sr-cyrl', 'sr-Cyrl', 'Продавница']]) {
+  for (const [prefix, lang, title] of [['/en', 'en', 'Choose your milk | Mleko i Mleko'], ['/ru', 'ru', 'Выбери своё молоко | Млеко и Млеко'], ['/sr-latn', 'sr-Latn', 'Izaberi svoje mleko | Mleko i Mleko'], ['', 'sr-Cyrl', 'Изабери своје млеко | Млеко и Млеко']]) {
     const response = await fetch(origin + prefix + '/prodavnica');
     assert.equal(response.status, 200);
     const html = await response.text();
     assert.ok(html.includes(`<html lang="${lang}"`), html.match(/<html[^>]*>/)?.[0] + " URL=" + response.url);
-    assert.ok(html.includes(`<title>${title} | Mleko i Mleko</title>`));
+    assert.ok(html.includes(`<title>${title}</title>`));
     const canonical = html.match(/rel="canonical" href="([^"]+)"/)[1];
     assert.equal(new URL(canonical).pathname, prefix + '/prodavnica');
     for (const tag of ['sr-Latn', 'sr-Cyrl', 'en', 'ru', 'x-default']) assert.ok(html.includes(`hrefLang="${tag}"`));
@@ -493,8 +491,8 @@ test('localized pages ship translated HTML, canonical alternatives, schema and n
     const account = await (await fetch(origin + prefix + '/nalog')).text();
     assert.ok(account.includes('name="robots" content="noindex, nofollow"'));
     const admin = await fetch(origin + prefix + '/admin', { redirect: 'manual' });
-    assert.equal(admin.status, 308);
-    assert.equal(new URL(admin.headers.get('location'), origin).pathname, '/admin');
+    assert.equal(admin.status, prefix ? 308 : 200);
+    if (prefix) assert.equal(new URL(admin.headers.get('location'), origin).pathname, '/admin');
   }
 });
 

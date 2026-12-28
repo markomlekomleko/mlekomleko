@@ -87,7 +87,7 @@ test("Latin pages keep the /sr-latn prefix on their own links", async ({ page })
   for (const href of hrefs) expect(href, "internal navigation link on a Latin page").toMatch(/^\/sr-latn(\/|$)|^\/(admin|api)/);
 });
 
-for (const locale of ["sr-cyrl", "en", "ru"] as const) test(`${locale}: purchase, calendar and email sign-in retain the language and commerce values`, async ({ page }) => {
+for (const locale of languages) test(`${locale}: purchase, calendar and email sign-in retain the language and commerce values`, async ({ page }) => {
   test.setTimeout(90_000);
   const t = (text: string) => translate(text, locale);
   const email = `i18n-${locale}-${crypto.randomUUID()}@example.test`;
@@ -133,37 +133,29 @@ for (const locale of ["sr-cyrl", "en", "ru"] as const) test(`${locale}: purchase
   expect(resultAxe.violations.filter(v => ["serious", "critical"].includes(v.impact!))).toEqual([]);
 });
 
-test("announcement has one editable localized message, with optional link, and admin remains Latin", async ({ page, request, baseURL }) => {
-  const login = await request.post("/api/admin/access", { headers: { Origin: baseURL!, "cf-connecting-ip": `2001:db8:${crypto.randomUUID().replaceAll("-", "").match(/.{1,4}/g)!.slice(0, 6).join(":")}` }, data: { email: "admin@example.test", password: "e2e-admin-password" } });
-  const headers = { Origin: baseURL!, Authorization: `Bearer ${(await login.json()).sessionToken}` };
-  const original = (await (await request.get("/api/storefront")).json()).settings;
-  const keys = ["announcementEnabled", "announcementText", "announcementTextEn", "announcementTextRu", "announcementTextSrCyrl", "announcementUrl"];
-  try {
-    const saved = await request.patch("/api/admin/settings", { headers, data: { announcementEnabled: true, announcementText: "Sveže mleko", announcementTextEn: "Fresh milk", announcementTextRu: "Свежее молоко", announcementTextSrCyrl: "", announcementUrl: "" } });
-    expect(saved.ok()).toBe(true);
-    for (const locale of languages) {
-      await page.goto(localizedPath("/prodavnica", locale));
-      const bar = page.locator(".announcement-bar");
-      // The bar carries the one announcement message plus the change-deadline countdowns (their own paragraph).
-      const message = bar.locator(":scope > :not(.delivery-countdowns)");
-      await expect(message).toHaveCount(1);
-      await expect(bar.locator("a")).toHaveCount(0);
-      await expect(message).toHaveText(({ "sr-latn": "Sveže mleko", "sr-cyrl": "Свеже млеко", en: "Fresh milk", ru: "Свежее молоко" })[locale]);
+test("the change-deadline bar follows the language and admin remains Latin", async ({ page }) => {
+  for (const locale of languages) {
+    await page.goto(localizedPath("/prodavnica", locale));
+    const bar = page.locator(".announcement-bar");
+    // One fixed label plus one clock per delivery city.
+    await expect(bar.locator(":scope > :not(.delivery-countdowns)")).toHaveText(translate("Rok za porudžbine i izmene", locale));
+    for (const city of ["Beograd", "Novi Sad"]) await expect(bar.locator(".delivery-countdown-city", { hasText: translate(city, locale) })).toHaveCount(1);
+  }
+  await page.goto("/ru/admin");
+  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "sr-Latn");
+  await expect(page.getByRole("button", { name: "Prijavi se", exact: true })).toBeVisible();
+  await expect(page.locator(".language-switcher")).toHaveCount(0);
+});
+
+test("the about and city delivery pages have no untranslated Serbian copy", async ({ request }) => {
+  for (const locale of ["en", "ru"] as const) {
+    const about = await (await request.get(localizedPath("/o-nama", locale))).text();
+    for (const text of ["Vraćamo mleko", "njegovim korenima.", "Bliže farmi. Bliže prirodi. Bliže tebi.", "Upoznaj naše farme"]) {
+      expect(about).toContain(translate(text, locale));
+      expect(about).not.toContain(`>${text}<`);
     }
-    expect((await request.patch("/api/admin/settings", { headers, data: { announcementUrl: "/prodavnica" } })).ok()).toBe(true);
-    await page.reload();
-    await expect(page.locator(".announcement-bar > a")).toHaveAttribute("href", "/ru/prodavnica");
-    expect((await request.patch("/api/admin/settings", { headers, data: { announcementText: "", announcementTextEn: "", announcementTextRu: "", announcementTextSrCyrl: "" } })).ok()).toBe(true);
-    await page.reload();
-    // With no message the bar keeps only the countdowns (or disappears when there are none): no message element is left.
-    await expect(page.locator(".announcement-bar > :not(.delivery-countdowns)")).toHaveCount(0);
-    await page.goto("/ru/admin");
-    await expect(page).toHaveURL(/\/admin$/);
-    await expect(page.locator("html")).toHaveAttribute("lang", "sr-Latn");
-    await expect(page.getByRole("button", { name: "Prijavi se", exact: true })).toBeVisible();
-    await expect(page.locator(".language-switcher")).toHaveCount(0);
-  } finally {
-    expect((await request.patch("/api/admin/settings", { headers, data: Object.fromEntries(keys.map(key => [key, original[key] ?? ""])) })).ok()).toBe(true);
+    for (const city of ["beograd", "novi-sad"]) expect(await (await request.get(localizedPath(`/dostava-mleka/${city}`, locale))).text()).not.toContain("Poruči domaće sirovo mleko");
   }
 });
 

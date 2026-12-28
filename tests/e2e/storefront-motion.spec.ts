@@ -37,7 +37,7 @@ test("reduced motion keeps the first slide still: no autoplay, no video, call to
   await page.waitForTimeout(4500);
   expect(await activeIndex(page)).toBe(0);
   expect(videoRequests).toEqual([]);
-  await expect(page.locator(".hero-cta")).toBeInViewport({ ratio: 1 });
+  await expect(page.locator(".hero-slide[data-active] .hero-slide-action")).toBeInViewport({ ratio: 1 });
   // A person can still move through the slides by hand.
   await page.getByRole("button", { name: cyr("Slajd 3") }).click();
   expect(await activeIndex(page)).toBe(2);
@@ -65,7 +65,9 @@ test("the hero advances by itself every three seconds and loops forward past the
   // Focus holds the timer (by design), and a click leaves the segment focused: release it so autoplay resumes.
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await expect(page.locator(".hero-slider")).not.toHaveAttribute("data-hold");
-  await expect.poll(() => activeIndex(page), { timeout: 8_000 }).toBe(0);
+  // The reviews slide stays for 14 s, so there is time to read it.
+  await expect(page.locator(".hero-slider")).toHaveCSS("--hero-autoplay", "14000ms");
+  await expect.poll(() => activeIndex(page), { timeout: 20_000 }).toBe(0);
 });
 
 test("arrows, progress segments and keyboard focus steer the slider", async ({ page }) => {
@@ -102,11 +104,11 @@ test("the first slide is one headline, one line of copy and one centred call to 
   await expect(slide.locator(".hero-slide-title")).toHaveText(cyr("Mleko koje znaš."));
   await expect(slide.locator(".hero-slide-lead")).toHaveCount(1);
   await expect(slide.locator(".hero-slide-action")).toHaveCount(1);
-  await expect(page.locator(".hero-cta")).toHaveAttribute("href", "/prodavnica");
-  await expect(page.locator(".hero-cta")).toBeInViewport({ ratio: 1 });
+  await expect(page.locator(".hero-slide[data-active] .hero-slide-action")).toHaveAttribute("href", "/prodavnica");
+  await expect(page.locator(".hero-slide[data-active] .hero-slide-action")).toBeInViewport({ ratio: 1 });
   const geometry = await page.evaluate(() => {
     const hero = document.querySelector(".hero-slider")!.getBoundingClientRect();
-    const cta = document.querySelector(".hero-cta")!.getBoundingClientRect();
+    const cta = document.querySelector(".hero-slide[data-active] .hero-slide-action")!.getBoundingClientRect();
     const header = document.querySelector("[data-hero-header]")!.getBoundingClientRect();
     return { top: hero.top, headerBottom: header.bottom, ctaX: cta.x + cta.width / 2 };
   });
@@ -141,8 +143,8 @@ test("a failed hero photograph still leaves a readable slide and a working call 
   await page.goto("/", { waitUntil: "networkidle" });
   await page.waitForTimeout(1000);
   await expect(page.locator(".hero-slide[data-active] .hero-slide-title")).toBeVisible();
-  await expect(page.locator(".hero-cta")).toBeVisible();
-  await page.locator(".hero-cta").click();
+  await expect(page.locator(".hero-slide[data-active] .hero-slide-action")).toBeVisible();
+  await page.locator(".hero-slide[data-active] .hero-slide-action").click();
   await expect(page).toHaveURL(/\/prodavnica$/);
   await expect(page.locator(".configurator").first()).toBeVisible();
 });

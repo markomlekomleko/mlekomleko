@@ -240,7 +240,7 @@
 /* Top bar between a phone and a desktop: the announcement sat in a sliver beside the
    clocks and broke one word per line. It now stacks above them up to 1023px. */
 @media (max-width: 1023px) {
-  .announcement-bar:has(.delivery-countdowns) { grid-template-columns: minmax(0, 1fr); row-gap: 4px; justify-items: center; min-height: var(--ticker-h); box-sizing: border-box; }
+  .announcement-bar:has(.delivery-countdowns) { grid-template-columns: minmax(0, 1fr); padding-block: 6px; row-gap: 3px; justify-items: center; min-height: var(--ticker-h); box-sizing: border-box; }
   .announcement-bar:has(.delivery-countdowns) > :not(.delivery-countdowns),
   .announcement-bar .delivery-countdowns { grid-column: 1; justify-self: center; }
   :root:has(.announcement-bar > :not(.delivery-countdowns) + .delivery-countdowns) { --ticker-h: 57px; }
