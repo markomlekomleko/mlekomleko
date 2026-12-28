@@ -135,8 +135,6 @@ test("the mobile buy bar appears below the panel and keeps the selected quantity
   await page.screenshot({ path: "test-results/mobile-buy-bar.png" });
 
   await bar.getByRole("button", { name: cyr("Napuni frižider") }).click();
-  await expect(page.locator(".cart-drawer")).toHaveAttribute("data-open", "false");
-  await page.locator(".cart-link").click();
   await expect(page.locator(".cart-drawer")).toHaveAttribute("data-open", "true");
   await page.locator(".cart-drawer").getByRole("link", { name: cyr("Otvori ceo frižider") }).click();
   await expect(page.getByRole("spinbutton", { name: cyr("Količina za Domaće kravlje mleko") })).toHaveValue("4");

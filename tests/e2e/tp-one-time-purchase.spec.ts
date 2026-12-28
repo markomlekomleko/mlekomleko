@@ -21,7 +21,6 @@ test("TP-1 one-time purchase of 2 L: shop card, drawer, cart, checkout, confirma
   await noHorizontalScroll(page, "shop");
 
   await card.locator(".configurator-actions button", { hasText: cyr("Napuni frižider") }).click();
-  await page.locator(".cart-link").click();
   const drawer = page.locator(".cart-drawer");
   await expect(drawer).toHaveAttribute("data-open", "true");
   await expect(drawer.locator(".drawer-item")).toHaveCount(1);

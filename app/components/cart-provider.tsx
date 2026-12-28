@@ -13,6 +13,11 @@ import { fetchJson, minimumUnits, type CartItem } from "../lib/frontend";
 
 const STORAGE_KEY = "mleko-i-mleko-cart-v2";
 
+/** A delivery city with its next open deliveries, computed on the server (upcomingCutoffs). */
+type DeliverySlot = { date: string; weekday: number; cutoffAt: string };
+type DeliveryCityOption = { city: string; slots: DeliverySlot[] };
+const NO_CITIES: DeliveryCityOption[] = [];
+
 type CartContextValue = {
   items: CartItem[];
   ready: boolean;
@@ -24,6 +29,16 @@ type CartContextValue = {
   updateItem: (key: string, changes: Partial<Omit<CartItem, "key">>) => void;
   removeItem: (key: string) => void;
   clearCart: () => void;
+  deliveryCities: DeliveryCityOption[];
+  /** Null until the customer picks a city; no delivery date may be shown before that. */
+  deliveryCity: string | null;
+  setDeliveryCity: (city: string) => void;
+  /** Open deliveries of the chosen city, and the one that applies (picked, or the nearest). */
+  deliverySlots: DeliverySlot[];
+  deliverySlot: DeliverySlot | null;
+  /** Only a date the customer picked; without one the server chooses the nearest. */
+  requestedDeliveryDate: string | undefined;
+  setDeliveryDate: (date: string) => void;
   drawerOpen: boolean;
   openDrawer: () => void;
   closeDrawer: () => void;
@@ -47,11 +62,32 @@ function itemKey(item: Pick<CartItem, "productId" | "purchaseType" | "cadence">)
   return `${item.productId}:${item.purchaseType}:${item.cadence ?? "once"}`;
 }
 
-export function CartProvider({ children }: { children: ReactNode }) {
+export function CartProvider({ children, deliveryCities = NO_CITIES }: { children: ReactNode; deliveryCities?: DeliveryCityOption[] }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [promoCode, setPromoCodeState] = useState("");
   const [ready, setReady] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [savedCity, setSavedCity] = useState<string | null>(null);
+  const [savedDate, setSavedDate] = useState("");
+  const [now, setNow] = useState<number | null>(null);
+
+  // A page left open past a change deadline must stop offering that delivery.
+  useEffect(() => {
+    const tick = () => setNow(Date.now());
+    const first = window.setTimeout(tick, 0);
+    const timer = window.setInterval(tick, 30_000);
+    return () => { window.clearTimeout(first); window.clearInterval(timer); };
+  }, []);
+
+  const cityOption = deliveryCities.find((option) => option.city === savedCity);
+  const deliveryCity = cityOption?.city ?? null;
+  const deliverySlots = useMemo(
+    () => (cityOption?.slots ?? []).filter((slot) => now === null || Date.parse(slot.cutoffAt) > now),
+    [cityOption, now],
+  );
+  const pickedSlot = deliverySlots.find((slot) => slot.date === savedDate);
+  const deliverySlot = pickedSlot ?? deliverySlots[0] ?? null;
+  const requestedDeliveryDate = pickedSlot?.date;
 
   useEffect(() => {
     queueMicrotask(() => {
@@ -59,11 +95,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
         const saved = window.localStorage.getItem(STORAGE_KEY);
         if (saved) {
           try {
-            const parsed = JSON.parse(saved) as { items?: CartItem[]; promoCode?: string } | CartItem[];
+            const parsed = JSON.parse(saved) as { items?: CartItem[]; promoCode?: string; deliveryCity?: string | null; deliveryDate?: string } | CartItem[];
             if (Array.isArray(parsed)) setItems(weeklyOnly(parsed));
             else {
               if (Array.isArray(parsed.items)) setItems(weeklyOnly(parsed.items));
               if (typeof parsed.promoCode === "string") setPromoCodeState(parsed.promoCode);
+              if (typeof parsed.deliveryCity === "string") setSavedCity(parsed.deliveryCity);
+              if (typeof parsed.deliveryDate === "string") setSavedDate(parsed.deliveryDate);
             }
           } catch {
             window.localStorage.removeItem(STORAGE_KEY);
@@ -87,8 +125,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (ready) window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ items, promoCode }));
-  }, [items, promoCode, ready]);
+    if (ready) window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ items, promoCode, deliveryCity: savedCity, deliveryDate: savedDate }));
+  }, [items, promoCode, savedCity, savedDate, ready]);
 
   const setPromoCode = useCallback((value: string) => {
     setPromoCodeState(value.toUpperCase().replace(/\s+/g, "").slice(0, 40));
@@ -152,6 +190,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const clearCart = useCallback(() => {
     setItems([]);
     setPromoCodeState("");
+    setSavedDate("");
+  }, []);
+
+  const setDeliveryCity = useCallback((city: string) => {
+    setSavedCity(city);
+    setSavedDate("");
   }, []);
 
   const openDrawer = useCallback(() => setDrawerOpen(true), []);
@@ -169,11 +213,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
       updateItem,
       removeItem,
       clearCart,
+      deliveryCities,
+      deliveryCity,
+      setDeliveryCity,
+      deliverySlots,
+      deliverySlot,
+      requestedDeliveryDate,
+      setDeliveryDate: setSavedDate,
       drawerOpen,
       openDrawer,
       closeDrawer,
     }),
-    [items, promoCode, ready, addItem, addItems, updateItem, removeItem, clearCart, setPromoCode, drawerOpen, openDrawer, closeDrawer],
+    [items, promoCode, ready, addItem, addItems, updateItem, removeItem, clearCart, setPromoCode, deliveryCities, deliveryCity, setDeliveryCity, deliverySlots, deliverySlot, requestedDeliveryDate, drawerOpen, openDrawer, closeDrawer],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

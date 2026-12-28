@@ -50,7 +50,6 @@ test("TP-6 purchase steps and account: no sideways scroll, primary buttons reach
   for (const name of ["Pretplata", "Jednokratna kupovina"]) await expectTappable(page, card.getByRole("button", { name: cyr(name) }), `shop: ${name}`);
   await add.click();
 
-  await page.locator(".cart-link").click();
   const drawer = page.locator(".cart-drawer");
   await expect(drawer).toHaveAttribute("data-open", "true");
   await expectNoSideScroll(page, "cart drawer");

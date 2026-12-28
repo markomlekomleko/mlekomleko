@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useLocalize, useLocale } from "@/app/lib/i18n/client";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useEffectEvent, useRef, useState, type FormEvent } from "react";
 import { DeliveryCalendar } from "../components/delivery-calendar";
 import { DELIVERY_CITIES } from "../lib/delivery-area";
 import { useCart } from "../components/cart-provider";
@@ -35,7 +35,7 @@ type CheckoutResult = {
 export function CheckoutForm({ cities = DELIVERY_CITIES }: { cities?: readonly string[] } = {}) {
   const localize = useLocalize();
   const locale = useLocale();
-  const { items, ready, promoCode, clearCart } = useCart();
+  const { items, ready, promoCode, clearCart, deliveryCity, setDeliveryCity, requestedDeliveryDate } = useCart();
   const { track, consent: trackingConsent } = useAnalytics();
   const paymentMethod = "cash";
   // Subscription-only notes stay off one-time orders, where they would not be true.
@@ -44,7 +44,9 @@ export function CheckoutForm({ cities = DELIVERY_CITIES }: { cities?: readonly s
   const [error, setError] = useState("");
   const [result, setResult] = useState<CheckoutResult | null>(null);
   const [postalCode, setPostalCode] = useState("");
-  const [city, setCity] = useState("");
+  // Starts from the city picked in the shop; typing here takes over.
+  const [typedCity, setCity] = useState<string | null>(null);
+  const city = typedCity ?? deliveryCity ?? "";
   const [quotedRequest, setQuotedRequest] = useState("");
   const [deliveryDate, setDeliveryDate] = useState("");
   const [schedule, setSchedule] = useState<DeliverySchedule | null>(null);
@@ -69,12 +71,22 @@ export function CheckoutForm({ cities = DELIVERY_CITIES }: { cities?: readonly s
     setDeliveryDate(""); setSchedule(null); setScheduleError("");
   }
 
+  // An effect event: remembering the typed city must not load the schedule again, which
+  // would throw away a date the customer has picked in the meantime.
+  const applySchedule = useEffectEvent((value: DeliverySchedule) => {
+    setSchedule(value); setScheduleError("");
+    // The date picked in the cart holds while the city is the same and it is still open.
+    const picked = value.city === deliveryCity ? requestedDeliveryDate : undefined;
+    setDeliveryDate(picked && value.dates.includes(picked) ? picked : value.dates[0] ?? "");
+    if (value.city !== deliveryCity) setDeliveryCity(value.city);
+  });
+
   useEffect(() => {
     if (!city || postalCode.length !== 5) return;
     let active = true;
     const timer = window.setTimeout(() => {
       void fetchJson<DeliverySchedule>(`/api/delivery-options?${new URLSearchParams({ city, postalCode })}`)
-        .then(value => { if (active) { setSchedule(value); setDeliveryDate(value.dates[0] ?? ""); setScheduleError(""); } })
+        .then(value => { if (active) {  applySchedule(value); } })
         .catch(error => { if (active) setScheduleError(error instanceof Error ? error.message : "Termini trenutno nisu dostupni."); });
     }, 180);
     return () => { active = false; window.clearTimeout(timer); };

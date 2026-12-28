@@ -25,7 +25,8 @@ test("the product page reaches price and purchase controls without a long scroll
   await expect(add).toBeEnabled();
   await add.click();
 
-  await expect(page.locator(".cart-drawer")).toHaveAttribute("data-open", "false");
+  await expect(page.locator(".cart-drawer")).toHaveAttribute("data-open", "true");
+  await page.keyboard.press("Escape");
   await expect(page.locator(".cart-count")).toHaveText(cyr("2"));
   await expect(page.locator(".cart-link svg")).toBeVisible();
   await page.getByRole("button", { name: cyr("Otvori frižider, 2 jedinice"), exact: true }).click();

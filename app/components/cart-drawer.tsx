@@ -4,9 +4,11 @@ import { useLocalize, useLocale } from "@/app/lib/i18n/client";
 import { translate } from "../lib/i18n/translate";
 import { intlLocales } from "../lib/i18n/routing";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAnalytics } from "./analytics-provider";
 import { useCart } from "./cart-provider";
+import { DeliveryCityPicker } from "./delivery-city-picker";
 import {
   MAX_QUANTITY,
   cadenceLabel,
@@ -29,8 +31,10 @@ const FOCUSABLE =
 export function CartDrawer() {
   const localize = useLocalize();
   const locale = useLocale();
-  const { items, ready, drawerOpen, closeDrawer, updateItem, removeItem, addItem } = useCart();
+  const { items, ready, drawerOpen, closeDrawer, updateItem, removeItem, addItem, deliveryCity, requestedDeliveryDate } = useCart();
   const { track, consent } = useAnalytics();
+  // At checkout the form owns the city and the date; a second choice here could contradict it.
+  const atCheckout = usePathname().endsWith("/checkout");
   const panel = useRef<HTMLDivElement>(null);
   // The quote is stored with the selection it answers, so a late reply for an older
   // selection can never be shown as the final price (D07).
@@ -50,15 +54,17 @@ export function CartDrawer() {
 
   const quoteKey = useMemo(
     () =>
-      JSON.stringify(
+      JSON.stringify([
+        deliveryCity,
+        requestedDeliveryDate,
         items.map((item) => ({
           productId: item.productId,
           quantity: item.quantity,
           purchaseType: item.purchaseType,
           cadence: item.cadence ?? null,
         })),
-      ),
-    [items],
+      ]),
+    [items, deliveryCity, requestedDeliveryDate],
   );
 
   useEffect(() => {
@@ -74,6 +80,8 @@ export function CartDrawer() {
             purchaseType: item.purchaseType,
             cadence: item.cadence,
           })),
+          city: deliveryCity ?? undefined,
+          deliveryDate: requestedDeliveryDate,
         }),
       })
         .then((value) => {
@@ -93,7 +101,7 @@ export function CartDrawer() {
       active = false;
       window.clearTimeout(timer);
     };
-  }, [items, quoteKey, ready]);
+  }, [items, quoteKey, ready, deliveryCity, requestedDeliveryDate]);
 
   const quote = items.length && quoted?.key === quoteKey ? quoted.value : null;
   const failedQuote = quoteError?.key === quoteKey ? quoteError.message : "";
@@ -233,6 +241,7 @@ export function CartDrawer() {
               </div>
             ) : (
               <>
+                {atCheckout ? null : <DeliveryCityPicker withDates recurring={items.some((item) => item.purchaseType === "subscription")} />}
                 <ul className="drawer-items">
                   {items.map((item) => {
                     const line = quote?.lines.find(
@@ -386,11 +395,13 @@ export function CartDrawer() {
                         : `Do besplatne dostave nedostaje ${formatMoney(quote.freeDeliveryRemainingMinor / 100, locale)}.`}
                     </p>
                   ) : null}
-                  <p className="muted small-text">
-                    Sledeća dostava: {formatDate(quote.deliveryDate, locale)}
-                    <br />
-                    Rok za izmene: {formatDateTime(quote.cutoffAt, locale)}
-                  </p>
+                  {atCheckout ? null : <p className="muted small-text">
+                    {deliveryCity ? <>
+                      Sledeća dostava: {formatDate(quote.deliveryDate, locale)}
+                      <br />
+                      Rok za izmene: {formatDateTime(quote.cutoffAt, locale)}
+                    </> : "Izaberi grad da vidiš datum dostave."}
+                  </p>}
                 </>
               ) : (
                 <p className="loading-state" role="status">

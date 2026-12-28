@@ -44,8 +44,7 @@ test("switching language preserves the page, query and basket on every viewport"
   page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
   await page.goto("/prodavnica?source=language-test#top");
   await page.locator(".configurator-actions button").first().click();
-  await expect(page.locator(".cart-drawer")).toHaveAttribute("data-open", "false");
-  await page.locator(".cart-link").click();
+  await expect(page.locator(".cart-drawer")).toHaveAttribute("data-open", "true");
   await expect(page.locator(".drawer-item")).toHaveCount(1);
   await page.keyboard.press("Escape");
   // Final spec (19 Nov 2026): the switcher offers Cyrillic, Latin, English and Russian.
@@ -80,7 +79,6 @@ test("Latin pages keep the /sr-latn prefix on their own links", async ({ page })
   // Unprefixed URLs serve Cyrillic, so a link without the prefix would throw a Latin reader out of their script.
   await page.goto(localizedPath("/prodavnica", "sr-latn"));
   await page.locator(".configurator-actions button").first().click();
-  await page.locator(".cart-link").click();
   await expect(page.locator(".cart-drawer-foot .button")).toHaveAttribute("href", localizedPath("/checkout", "sr-latn"));
   await page.keyboard.press("Escape");
   // The language switcher is the one nav that must point at the other languages.
@@ -97,7 +95,6 @@ for (const locale of ["sr-cyrl", "en", "ru"] as const) test(`${locale}: purchase
   const card = page.locator(".configurator").first();
   await card.getByRole("button", { name: t("Pretplata") }).click();
   await card.locator(".configurator-actions button").click();
-  await page.locator(".cart-link").click();
   await page.locator(".cart-drawer-foot .button").click();
   await expect(page).toHaveURL(new RegExp(`${localizedPath("/checkout", locale)}$`));
   for (const [name, value] of Object.entries({ fullName: "Mila Test", email, phone: "0601234567", street: "Test 12", city: "Beograd", postalCode: "11000" })) await page.locator(`input[name="${name}"]`).fill(value);

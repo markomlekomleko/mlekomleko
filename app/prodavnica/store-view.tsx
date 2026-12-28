@@ -6,6 +6,7 @@ import { useAnalytics } from "../components/analytics-provider";
 import { BundleOffers } from "../components/bundle-offers";
 import { BUNDLES_ENABLED } from "../lib/features";
 import { ProductConfigurator } from "../components/product-configurator";
+import { DeliveryCityPicker } from "../components/delivery-city-picker";
 import { GoatWaitlistCard } from "../components/goat-waitlist";
 import { milkKind } from "../lib/milk-media";
 import { type BundleOffer, type DeliveryWindow, type Product } from "../lib/frontend";
@@ -50,6 +51,7 @@ export function StoreView({
       ) : (
         <>
           <h2 className="sr-only">Proizvodi i izbor dostave</h2>
+          <DeliveryCityPicker />
           {categories.length > 2 ? (
             <div className="tabs" role="group" aria-label="Filter kategorija">
               {categories.map((item) => (

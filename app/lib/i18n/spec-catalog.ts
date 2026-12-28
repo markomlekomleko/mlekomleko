@@ -13,6 +13,8 @@ export const specCatalog: Record<string, readonly [string, string]> = {
   "četvrtak": ["Thursday", "четверг"],
   "petak": ["Friday", "пятница"],
   "subota": ["Saturday", "суббота"],
+  "Gde dostavljamo?": ["Where should we deliver?", "Куда доставить?"],
+  "Izaberi grad da vidiš datum dostave.": ["Choose a city to see the delivery date.", "Выбери город, чтобы увидеть дату доставки."],
   "Rok za izmene:": ["Changes close in:", "Изменения до:"],
   "Piši nam": ["Write to us", "Напишите нам"],
   "Kako funkcioniše pretplata": ["How the subscription works", "Как работает подписка"],

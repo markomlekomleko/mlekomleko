@@ -321,3 +321,23 @@
 .configurator-media img[src$="-mleko-studio.webp"] { height: 100%; aspect-ratio: auto; object-fit: contain; }
 
 .configurator-package-total { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; font-weight:700; }
+
+/* Delivery city, asked above the products and again in the cart. */
+.delivery-city { display: grid; gap: var(--space-3); margin-bottom: var(--space-5); }
+.delivery-city-choices { min-width: 0; margin: 0; padding: 0; border: 0; }
+.delivery-city-choices legend { margin-bottom: var(--space-2); padding: 0; font-weight: 800; }
+.delivery-city .choice-row button { display: grid; gap: 2px; align-content: center; }
+.delivery-city .choice-row small { font-size: 0.78rem; font-weight: 500; }
+/* Above the cards it is centred, like the section heading and the cards themselves. */
+.offer .delivery-city, .store-page .delivery-city { max-width: 34rem; margin-inline: auto; text-align: center; }
+.offer .delivery-city legend, .store-page .delivery-city legend { width: 100%; }
+/* The same chevron as the other selects in the drawer. */
+.delivery-city select {
+  padding-right: 2.25rem;
+  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 0.75rem center / 12px 8px;
+  appearance: none;
+}
+@media (forced-colors: active) {
+  .delivery-city select { padding-right: 0.76rem; background-image: none; appearance: auto; }
+}
+.product-buy-card > .delivery-city { margin: 0; padding: var(--space-4) var(--space-5) 0; }

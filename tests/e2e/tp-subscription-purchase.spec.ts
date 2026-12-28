@@ -26,11 +26,12 @@ test("TP-2 subscription of 4 L: card, cart, checkout totals, first delivery date
   await expect(card.locator(".configurator-package-total")).toContainText(rsd(1350));
   // Package line: 4 deliveries, 5.400 up front, first delivery date shown.
   await expect(card.locator(".configurator-occurrences")).toContainText(rsd(5400));
+  // The date belongs to a city, so it appears only after the city is chosen.
+  await page.locator(".delivery-city").getByRole("button", { name: cyr("Beograd") }).click();
   await expect(card.locator(".configurator-occurrences")).toContainText(formatDate(storefront.delivery.deliveryDate, "sr-cyrl"));
   await noHorizontalScroll(page, "shop");
   await card.locator(".configurator-actions button", { hasText: cyr("Napuni frižider") }).click();
 
-  await page.locator(".cart-link").click();
   const drawer = page.locator(".cart-drawer");
   await expect(drawer.locator(".drawer-item-meta")).toContainText(cyr("4 L po dostavi · svake nedelje"));
   await expect(drawer.locator(".drawer-item-meta")).toContainText(cyr("4 dostave u paketu"));

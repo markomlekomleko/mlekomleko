@@ -50,11 +50,11 @@ test("mixed cart checkout, email registration and subscription mutation work", a
   // The subscription is selected by default.
   await expect(cards.nth(0).getByRole("button", { name: cyr("Pretplata") })).toHaveAttribute("aria-pressed", "true");
   await cards.nth(0).locator(".configurator-actions button", { hasText: cyr("Napuni frižider") }).click();
-  await expect(page.locator(".cart-drawer")).toHaveAttribute("data-open", "false");
+  await expect(page.locator(".cart-drawer")).toHaveAttribute("data-open", "true");
+  await page.keyboard.press("Escape");
   await cards.nth(0).getByRole("button", { name: cyr("Jednokratna kupovina") }).click();
   await cards.nth(0).locator(".configurator-actions button", { hasText: cyr("Napuni frižider") }).click();
-  await expect(page.locator(".cart-drawer")).toHaveAttribute("data-open", "false");
-  await page.locator(".cart-link").click();
+  await expect(page.locator(".cart-drawer")).toHaveAttribute("data-open", "true");
   await expect(page.locator(".drawer-item")).toHaveCount(2);
   await page.locator(".cart-drawer").getByRole("link", { name: cyr("Otvori ceo frižider") }).click();
   await expect(page.getByText(cyr("Ukupno za ceo paket"))).toBeVisible();
@@ -247,8 +247,7 @@ test("hero priorities remain visible and a custom milk selection survives the ca
   await card.getByRole("spinbutton").fill("3");
   await card.getByRole("button", { name: cyr("Pretplata") }).click();
   await card.locator(".configurator-actions button", { hasText: cyr("Napuni frižider") }).click();
-  await expect(page.locator(".cart-drawer")).toHaveAttribute("data-open", "false");
-  await page.locator(".cart-link").click();
+  await expect(page.locator(".cart-drawer")).toHaveAttribute("data-open", "true");
 
   await expect(page.locator(".drawer-item-meta").first()).toContainText(cyr("3 L po dostavi · svake nedelje"));
   await page.locator(".cart-drawer").getByRole("link", { name: cyr("Otvori ceo frižider") }).click();

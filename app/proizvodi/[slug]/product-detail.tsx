@@ -7,6 +7,8 @@ import { useLocalize, useLocale } from "@/app/lib/i18n/client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useAnalytics } from "../../components/analytics-provider";
+import { DeliveryCityPicker } from "../../components/delivery-city-picker";
+import { useCart } from "../../components/cart-provider";
 import { ProductConfigurator } from "../../components/product-configurator";
 import { formatDate, formatDateTime, formatMoney, type DeliveryWindow, type Product } from "../../lib/frontend";
 
@@ -30,8 +32,7 @@ export function ProductDetail({
   const [selection, setSelection] = useState<Selection>({ label: "", totalRsd: 0, disabled: true });
   const [barVisible, setBarVisible] = useState(false);
 
-  // Same format as the cart and checkout: weekday, date and time in Belgrade.
-  const cutoff = formatDateTime(delivery.cutoffAt, locale);
+  const { deliverySlot } = useCart();
 
   useEffect(() => {
     if ((!consent?.analytics && !consent?.marketing) || trackedProduct.current === product.id) return;
@@ -102,6 +103,7 @@ export function ProductDetail({
               <p className="product-buy-category">{product.category}</p>
               <h1 className="product-buy-title">{product.name}</h1>
             </header>
+            <DeliveryCityPicker />
             <ProductConfigurator
               product={product}
               delivery={delivery}
@@ -119,10 +121,13 @@ export function ProductDetail({
             />
           </div>
           <div ref={sentinel} aria-hidden="true" />
-          <p className="next-delivery">
-            Sledeća dostava: <strong>{formatDate(delivery.deliveryDate, locale)}</strong>
-          </p>
-          <p className="purchase-footnote">Rok za izmene: {cutoff}</p>
+          {/* Same format as the cart and checkout: weekday, date and time in Belgrade. */}
+          {deliverySlot ? <>
+            <p className="next-delivery">
+              Sledeća dostava: <strong>{formatDate(deliverySlot.date, locale)}</strong>
+            </p>
+            <p className="purchase-footnote">Rok za izmene: {formatDateTime(deliverySlot.cutoffAt, locale)}</p>
+          </> : null}
         </div>
       </div>
 

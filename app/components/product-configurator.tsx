@@ -63,7 +63,7 @@ export function ProductConfigurator({
 }) {
   const localize = useLocalize();
   const locale = useLocale();
-  const { addItem, ready } = useCart();
+  const { addItem, ready, openDrawer, deliverySlot } = useCart();
   const { track } = useAnalytics();
   const fieldId = useId();
   // Spec 19 Nov 2026, §5: the subscription is selected by default; it is a package of
@@ -140,6 +140,8 @@ export function ProductConfigurator({
       items: [{ item_id: product.id, item_name: product.name, price: unitPrice, quantity }],
       amountBasis: "per_delivery",
     });
+    // Straight on to ordering: the cart opens from the right with the line just added.
+    openDrawer();
   }
 
   useEffect(() => {
@@ -316,7 +318,7 @@ export function ProductConfigurator({
                 <strong>{formatMoney(purchaseTotal, locale)}</strong>
               </p>
               {subscriptionSelected && saving > 0 ? <p className="configurator-saving">{`Na mleku štediš ${formatMoney(saving * quantity * visits, locale)} za ceo paket.`}</p> : null}
-              <p className="configurator-occurrences">{subscriptionSelected ? `Prva dostava: ${formatDate(delivery.deliveryDate, locale)}` : `Dostava: ${formatDate(delivery.deliveryDate, locale)}`}</p>
+              <p className="configurator-occurrences">{!deliverySlot ? "Izaberi grad da vidiš datum dostave." : subscriptionSelected ? `Prva dostava: ${formatDate(deliverySlot.date, locale)}` : `Dostava: ${formatDate(deliverySlot.date, locale)}`}</p>
             </div>
 
             {subscriptionSelected ? (

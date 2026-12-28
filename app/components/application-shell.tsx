@@ -35,7 +35,7 @@ export function ApplicationShell({
     ));
   return localize((
     <AnalyticsProvider>
-      <CartProvider>
+      <CartProvider deliveryCities={settings.deliveryCountdowns}>
         {skip}
         <SiteHeader key={path} settings={settings} />
         {content}

@@ -3,6 +3,7 @@
 import { useLocalize } from "@/app/lib/i18n/client";
 import Image from "next/image";
 import { ProductConfigurator } from "../product-configurator";
+import { DeliveryCityPicker } from "../delivery-city-picker";
 import { GoatWaitlistCard } from "../goat-waitlist";
 import { milkKind } from "../../lib/milk-media";
 import { homeCopy } from "../../lib/content";
@@ -39,6 +40,7 @@ export function OfferSection({
 
         {offered.length ? (
           <>
+            <DeliveryCityPicker />
             <div className="offer-grid" data-count={offered.length + (goatWaitlist ? 1 : 0)}>
               {offered.map((product) => (
                 <ProductConfigurator key={product.id} product={product} delivery={delivery} loyaltyNote={false} />
