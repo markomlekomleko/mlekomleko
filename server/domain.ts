@@ -15,11 +15,31 @@ export function assertDomain(condition: unknown, code: string, message: string, 
   if (!condition) throw new DomainError(code, message, status, details);
 }
 
+const MAX_JSON_BYTES = 64_000;
+
+/** Counts the bytes really received: a chunked request carries no Content-Length to check. */
+async function readLimitedText(request: Request): Promise<string> {
+  const reader = request.body?.getReader();
+  if (!reader) return "";
+  const decoder = new TextDecoder();
+  let size = 0, text = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return text + decoder.decode();
+    size += value.byteLength;
+    if (size > MAX_JSON_BYTES) {
+      await reader.cancel().catch(() => undefined);
+      throw new DomainError("PAYLOAD_TOO_LARGE", "Request body is too large.", 413);
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+}
+
 export async function readJson(request: Request): Promise<Record<string, unknown>> {
   const length = Number(request.headers.get("content-length") ?? 0);
-  assertDomain(!length || length <= 64_000, "PAYLOAD_TOO_LARGE", "Request body is too large.", 413);
+  assertDomain(!length || length <= MAX_JSON_BYTES, "PAYLOAD_TOO_LARGE", "Request body is too large.", 413);
   try {
-    const value = await request.json();
+    const value: unknown = JSON.parse(await readLimitedText(request));
     assertDomain(value && typeof value === "object" && !Array.isArray(value), "INVALID_JSON", "JSON object expected.");
     return value as Record<string, unknown>;
   } catch (error) {

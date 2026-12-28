@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // Preserve the request origin for language rewrites, including loopback IPs.
   skipProxyUrlNormalize: true,
+  poweredByHeader: false,
   // Keep development controls clear of the admin mobile navigation.
   devIndicators: process.env.E2E_DIST_DIR ? false : { position: "top-right" },
   distDir: process.env.E2E_DIST_DIR || ".next",

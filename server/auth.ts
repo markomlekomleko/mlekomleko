@@ -30,10 +30,15 @@ function runtimeEnv(): Record<string, string | undefined> {
 const PRODUCTION_SESSION_COOKIE = "__Host-mm_session";
 const LOCAL_SESSION_COOKIE = "mm_session";
 
+/** Any site script or extension can leave a malformed cookie; it must not break the request. */
+function decodeCookie(value: string): string {
+  try { return decodeURIComponent(value); } catch { return value; }
+}
+
 function cookies(request: Request): Map<string, string> {
   return new Map((request.headers.get("cookie") ?? "").split(";").map((part): [string, string] => {
     const separator = part.indexOf("=");
-    return separator < 0 ? [part.trim(), ""] : [part.slice(0, separator).trim(), decodeURIComponent(part.slice(separator + 1))];
+    return separator < 0 ? [part.trim(), ""] : [part.slice(0, separator).trim(), decodeCookie(part.slice(separator + 1))];
   }).filter(([name]) => Boolean(name)));
 }
 

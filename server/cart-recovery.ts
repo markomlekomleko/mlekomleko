@@ -1,3 +1,4 @@
+import { enforceIdentityRateLimit } from "./rate-limit";
 import { assertDomain, emailAddress, optionalString, positiveInt, requiredString } from "./domain";
 import { enqueueAt } from "./outbox";
 import { batch, first, all, sqlPlaceholders, type SqlValue } from "./sql";
@@ -27,6 +28,11 @@ export async function saveRecoverableCart(input: Record<string, unknown>) {
   const items = parseItems(input.items);
   const promoCode = optionalString(input.promoCode, "promoCode", 40)?.toUpperCase() ?? null;
   const existing = await first<{ recovery_queued_at: string | null } & Record<string, unknown>>("SELECT recovery_queued_at FROM abandoned_carts WHERE id = ?", id);
+  if (!existing?.recovery_queued_at) {
+    // Anyone can type someone else's address, so one recipient gets a few reminders a day at most.
+    if (emailConsent && email) await enforceIdentityRateLimit(email, "cart-recovery-email", 3, 24 * 60 * 60);
+    if (whatsappConsent && phone) await enforceIdentityRateLimit(phone.replace(/\D/g, ""), "cart-recovery-phone", 3, 24 * 60 * 60);
+  }
   const now = new Date();
   const queuedAt = existing?.recovery_queued_at ?? now.toISOString();
   const statements: Array<{ sql: string; bindings?: SqlValue[] }> = [{

@@ -48,7 +48,7 @@ function cleanProperties(value: unknown, depth = 0): unknown {
   );
 }
 
-export async function recordAnalyticsEvent(input: Record<string, unknown>) {
+export async function recordAnalyticsEvent(input: Record<string, unknown>, beforeWrite?: () => Promise<unknown>) {
   assertDomain(input.consent === true, "CONSENT_REQUIRED", "Analytics consent is required.", 403);
   const eventName = requiredString(input.eventName, "eventName", 80);
   assertDomain(eventNames.has(eventName), "VALIDATION_ERROR", "Unknown analytics event.", 422);
@@ -58,6 +58,7 @@ export async function recordAnalyticsEvent(input: Record<string, unknown>) {
   assertDomain(path.startsWith("/"), "VALIDATION_ERROR", "Analytics path must be local.", 422);
   const orderId = typeof input.orderId === "string" ? input.orderId.slice(0, 120) : null;
   const properties = cleanProperties(input.properties ?? {});
+  await beforeWrite?.();
   await run(
     "INSERT INTO analytics_events (id, event_name, anonymous_id, session_id, order_id, path, properties_json) VALUES (?, ?, ?, ?, ?, ?, ?)",
     crypto.randomUUID(), eventName, anonymousId, sessionId, orderId, path, JSON.stringify(properties),

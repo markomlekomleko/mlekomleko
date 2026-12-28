@@ -420,7 +420,14 @@ export async function convertOrderToSubscription(input: Record<string, unknown>)
   const conversionSettings = await getBusinessSettings();
   const conversionCutoffAt = cutoffForDelivery(nextDeliveryDate, conversionSettings.cutoffHours, conversionSettings.deliveryLocalTime);
   statements.push(enqueue("subscription.activated", "subscription", subscriptionId, { sourceOrderId: conversion.order_id, cadence, nextDeliveryDate, cutoffAt: conversionCutoffAt }));
-  await batch(statements);
+  try {
+    await batch(statements);
+  } catch (error) {
+    // A parallel request used the same offer first; its subscription stands and this one is refused.
+    const used = await first<Record<string, unknown>>("SELECT id FROM order_conversion_tokens WHERE id = ? AND used_at IS NOT NULL", conversion.token_id);
+    assertDomain(!used, "INVALID_TOKEN", "Ponuda je iskorišćena ili je istekla.", 401);
+    throw error;
+  }
   const { generateMonthlyBilling } = await import("./billing");
   await generateMonthlyBilling(nextDeliveryDate.slice(0, 7), `conversion-package:${subscriptionId}`, subscriptionId);
   return { subscription: { id: subscriptionId, status: "active", cadence, nextDeliveryDate, itemCount: sourceItems.length } };
