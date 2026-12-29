@@ -57,7 +57,7 @@ test("mixed cart checkout, email registration and subscription mutation work", a
   await expect(page.locator(".cart-drawer")).toHaveAttribute("data-open", "true");
   await expect(page.locator(".drawer-item")).toHaveCount(2);
   await page.locator(".cart-drawer").getByRole("link", { name: cyr("Otvori ceo frižider") }).click();
-  await expect(page.getByText(cyr("Ukupno za ceo paket"))).toBeVisible();
+  await expect(page.locator(".cart-summary").getByText(cyr("Ukupno za ceo paket"))).toBeVisible();
   const cartTotal = await page.locator(".cart-summary .summary-total > span").last().innerText();
   await page.getByRole("link", { name: new RegExp(cyr("Nastavi na podatke")) }).click();
   await expect(page.locator(".checkout-price-preview strong")).toHaveText(cartTotal);

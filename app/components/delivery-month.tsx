@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocalize, useLocale } from "@/app/lib/i18n/client";
 import { intlLocales } from "../lib/i18n/routing";
 import { formatDate } from "../lib/frontend";
@@ -18,6 +18,9 @@ export function DeliveryMonth({ id, dates, value, onChange }: { id: string; date
   const locale = useLocale();
   // Rendered only after a tap, so the browser clock cannot disagree with server markup.
   const [today] = useState(belgradeToday);
+  const sheet = useRef<HTMLDivElement>(null);
+  // In the drawer the month opens low in a short scroll area; bring all of it into view.
+  useEffect(() => { void sheet.current?.scrollIntoView({ block: "nearest" }); }, []);
   const available = new Set(dates);
   const last = [addDays(today, 31), dates.at(-1) ?? ""].sort().at(-1)!;
   const offset = (new Date(`${today}T12:00:00Z`).getUTCDay() + 6) % 7;
@@ -26,7 +29,7 @@ export function DeliveryMonth({ id, dates, value, onChange }: { id: string; date
   const month = new Intl.DateTimeFormat(intlLocales[locale], { month: "short", timeZone: "UTC" });
 
   return localize((
-    <div id={id} className="delivery-month" role="region" aria-label="Kalendar dostave">
+    <div ref={sheet} id={id} className="delivery-month" role="region" aria-label="Kalendar dostave">
       <div className="calendar-grid">
         {["Pon", "Uto", "Sre", "Čet", "Pet", "Sub", "Ned"].map((day) => <span className="calendar-weekday" key={day} aria-hidden="true">{day}</span>)}
         {Array.from({ length: offset }, (_, index) => <span key={`empty-${index}`} />)}

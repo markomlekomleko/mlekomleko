@@ -49,3 +49,24 @@ test("quantity is edited in the drawer with the steps and by typing", async ({ p
   await expect(input).toHaveValue("12");
   for (const control of await drawer.locator(".quantity-stepper button").all()) expect((await control.boundingBox())!.width).toBeGreaterThanOrEqual(44);
 });
+
+test("on open the drawer shows the whole quantity control, and an opened month is fully visible", async ({ page, context }) => {
+  await freshIp(context);
+  await page.goto("/prodavnica");
+  await acceptNecessary(page);
+  const card = page.locator(".configurator:not(.goat-waitlist)").first();
+  // On a phone the help button shows only its icon, but keeps its name.
+  await expect(page.getByRole("button", { name: cyr("Pomoć"), exact: true })).toBeVisible();
+  // One delivery is listed after the total, never between the amounts that add up to it.
+  await expect(card.locator(".configurator-package-total ~ .configurator-per-delivery")).toContainText(rsd(850));
+  await page.locator(".delivery-city .choice-row button").first().click();
+  await page.locator(".calendar-toggle").first().click();
+  await card.locator(".configurator-actions button").click();
+  const drawer = page.locator(".cart-drawer");
+  await expect(drawer.locator(".summary-total")).toContainText(cyr("Ukupno za ceo paket"));
+  const footTop = async () => (await drawer.locator(".cart-drawer-foot").boundingBox())!.y;
+  const bottom = async (selector: string) => { const box = (await drawer.locator(selector).boundingBox())!; return box.y + box.height; };
+  expect(await bottom(".quantity-stepper")).toBeLessThanOrEqual(await footTop());
+  await drawer.locator(".calendar-toggle").click();
+  await expect.poll(async () => (await bottom(".delivery-month")) <= (await footTop()) + 1).toBe(true);
+});

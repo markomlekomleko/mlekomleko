@@ -481,3 +481,22 @@
 .drawer-item-controls .quantity-stepper { grid-template-columns: repeat(3, 44px); }
 .drawer-item-controls .field:has(select) { min-width: max-content; }
 .product-buy-card > .delivery-city { border-inline: 1px solid var(--rule); background: var(--surface); }
+.configurator-receipt .configurator-per-delivery > :is(span, strong) { color: var(--ink-2); font-size: 0.85rem; font-weight: 500; }
+/* An opened month scrolls fully into view, also inside the drawer. */
+.delivery-month { scroll-margin-block: 12px; }
+.drawer-items + .delivery-city { margin-block: var(--space-4) 0; }
+/* Drawer on a phone: a short head and foot leave the room to the products and the month. */
+@media (max-width: 640px) {
+  .cart-drawer-head { padding: 8px var(--space-4); }
+  .cart-drawer-head h2 { margin: 0; font-size: 1.3rem; }
+  .cart-drawer-body { padding: var(--space-4); }
+  .cart-drawer-foot { gap: 3px; padding: 10px var(--space-4) max(4px, env(safe-area-inset-bottom)); }
+  .cart-drawer-foot .summary-row { padding-block: 0; font-size: 0.92rem; }
+  .cart-drawer-foot .summary-total { padding-top: 5px; font-size: 1.1rem; }
+  .cart-drawer-foot p { margin: 0; font-size: 0.8rem; line-height: 1.35; }
+  .cart-drawer-foot .button { min-height: 50px; margin-top: 5px; }
+}
+/* The checkout calendar follows the rounded shapes of the shop. */
+.delivery-calendar { border-radius: 14px; }
+.calendar-heading button { border-radius: 10px; }
+.delivery-day-choice { border-radius: 14px; }

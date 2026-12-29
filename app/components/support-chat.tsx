@@ -236,7 +236,7 @@ export function SupportChat() {
         onClick={() => open ? close() : setOpen(true)}
       >
         <span aria-hidden="true" className={open ? styles.closeIcon : styles.bubble}>{open ? "×" : "···"}</span>
-        {open ? "Zatvori pomoć" : "Pomoć"}
+        <span className={open ? undefined : styles.launcherLabel}>{open ? "Zatvori pomoć" : "Pomoć"}</span>
       </button>
     </div>
   ));

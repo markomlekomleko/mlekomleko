@@ -36,7 +36,7 @@ export function ProductPhotos({ images, alt, name, href, eager = false }: {
         }}
       >
         {images.map((src, index) => {
-          const photo = <img src={src} alt={index ? `${name} — fotografija ${index + 1}` : alt} width={1200} height={1200} loading={eager && !index ? "eager" : "lazy"} fetchPriority={eager && !index ? "high" : undefined} draggable={false} />;
+          const photo = <img src={src} alt={index ? `${name} — fotografija ${index + 1}` : alt} width={1200} height={1200} loading={index ? "lazy" : "eager"} fetchPriority={eager && !index ? "high" : undefined} draggable={false} />;
           return href
             ? <a key={src} href={href} aria-label={`Detalji: ${name}`} tabIndex={index ? -1 : undefined} aria-hidden={index ? true : undefined}>{photo}</a>
             : <div key={src}>{photo}</div>;

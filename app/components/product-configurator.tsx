@@ -312,17 +312,18 @@ export function ProductConfigurator({
                   <strong>{shippingTotal > 0 ? formatMoney(shippingTotal, locale) : "Besplatno"}</strong>
                 </p>
               ) : <p className="configurator-occurrences">Dostava se obračunava u korpi.</p>}
-              {subscriptionSelected && shippingKnown ? (
-                <p>
-                  <span>Jedna isporuka sa dostavom</span>
-                  <strong>{formatMoney(perDelivery + shippingPerVisit, locale)}</strong>
-                </p>
-              ) : null}
               <p className="configurator-package-total">
                 <span>{subscriptionSelected ? shippingKnown ? "Ukupno za ceo paket" : "Mleko za ceo paket" : shippingKnown ? "Ukupno sa dostavom" : "Ukupno za proizvode"}</span>
                 <strong>{formatMoney(purchaseTotal, locale)}</strong>
               </p>
               {subscriptionSelected && saving > 0 ? <p className="configurator-saving">{`Na mleku štediš ${formatMoney(saving * quantity * visits, locale)} za ceo paket.`}</p> : null}
+              {/* Below the total: between the rows above it would read as one more amount to add. */}
+              {subscriptionSelected && shippingKnown ? (
+                <p className="configurator-per-delivery">
+                  <span>Jedna isporuka sa dostavom</span>
+                  <strong>{formatMoney(perDelivery + shippingPerVisit, locale)}</strong>
+                </p>
+              ) : null}
               <p className="configurator-occurrences">{!deliverySlot ? "Izaberi grad da vidiš datum dostave." : subscriptionSelected ? `Prva dostava: ${formatDate(deliverySlot.date, locale)}` : `Dostava: ${formatDate(deliverySlot.date, locale)}`}</p>
             </div>
 

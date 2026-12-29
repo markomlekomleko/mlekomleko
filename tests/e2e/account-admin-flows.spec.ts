@@ -30,7 +30,12 @@ async function adminTab(page: Page, name: string) {
 }
 
 async function assertNoDevelopmentLabels(page: Page) {
-  await expect(page.locator("body")).not.toContainText(/\bdemo\b|демо|mockup/i);
+  await expect.poll(() => page.locator("body").evaluate((body) => {
+    // The public read-only account preview deliberately identifies itself as demo.
+    const content = (body as HTMLElement).innerText;
+    const preview = body.querySelector<HTMLElement>('[aria-labelledby="demo-title"]');
+    return preview ? content.replace(preview.innerText, "") : content;
+  })).not.toMatch(/\bdemo\b|демо|mockup/i);
   const fields = await page.locator("input, textarea").evaluateAll((elements) => elements.map((element) => (element as HTMLInputElement).value));
   expect(fields.join(" ")).not.toMatch(/\bdemo\b|демо|mockup/i);
 }

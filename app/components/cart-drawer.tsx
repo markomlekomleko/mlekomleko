@@ -241,7 +241,6 @@ export function CartDrawer() {
               </div>
             ) : (
               <>
-                {atCheckout ? null : <DeliveryCityPicker recurring={items.some((item) => item.purchaseType === "subscription")} />}
                 <ul className="drawer-items">
                   {items.map((item) => {
                     const line = quote?.lines.find(
@@ -296,6 +295,8 @@ export function CartDrawer() {
                     );
                   })}
                 </ul>
+
+                {atCheckout ? null : <DeliveryCityPicker recurring={items.some((item) => item.purchaseType === "subscription")} />}
 
                 {offer ? (
                   <div className="drawer-offer">
@@ -370,7 +371,7 @@ export function CartDrawer() {
                     </span>
                   </div>
                   <div className="summary-row summary-total">
-                    <span>{subscriptionOccurrences ? "Za ovaj obračun" : "Ukupno"}</span>
+                    <span>{subscriptionOccurrences ? "Ukupno za ceo paket" : "Ukupno"}</span>
                     <span>{formatMoney(quote.totalMinor / 100, locale)}</span>
                   </div>
                   {thresholdActive && quote.freeDeliveryRemainingMinor > 0 ? (
