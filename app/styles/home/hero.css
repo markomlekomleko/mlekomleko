@@ -246,8 +246,8 @@
 .hero .scene-intro h1 { max-width: 15ch; margin-bottom: 20px; }
 .hero .scene-lead { margin-bottom: 24px; }
 .hero .scene-hint { margin-top: 24px; }
-.hero .scene-actions .button { min-height: 60px; padding: 14px 28px; border: 2px solid #2d2d2d; border-radius: 5px; background: #efc85e; color: #2d2d2d; font-family: inherit; font-size: 20px; font-weight: 800; }
-.hero .scene-actions .button:hover { background: #e5b84c; }
+.hero .scene-actions .button { min-height: 60px; padding: 14px 28px; border: 2px solid #2d2d2d; border-radius: 5px; background: var(--cta); color: #fff; font-family: inherit; font-size: 20px; font-weight: 800; }
+.hero .scene-actions .button:hover { background: var(--cta-dark); }
 
 .home > .hero { padding-block: 0; }
 .hero .scene-frame { transform: none; border-radius: 0; }

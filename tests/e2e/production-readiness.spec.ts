@@ -82,8 +82,10 @@ test("mixed cart checkout, email registration and subscription mutation work", a
   await page.locator(".calendar-trigger").click();
   const calendar = page.getByRole("region", { name: cyr("Kalendar dostave") });
   await expect(calendar.locator(".calendar-grid button:disabled").first()).toBeDisabled();
-  await calendar.getByRole("button", { name: cyr("Sledeći mesec") }).click();
-  const dateButton = calendar.locator(".calendar-grid button:not(:disabled)").first();
+  // The calendar covers one month, so the next calendar month may have nothing open.
+  const nextMonth = calendar.getByRole("button", { name: cyr("Sledeći mesec") });
+  if (await nextMonth.isEnabled()) await nextMonth.click();
+  const dateButton = calendar.locator(".calendar-grid button:not(:disabled)").last();
   const dateLabel = await dateButton.getAttribute("aria-label");
   // A quote for the preceding weekday selection may still be in flight.
   const quoteResponse = page.waitForResponse(response => response.url().endsWith("/api/cart")
@@ -91,7 +93,7 @@ test("mixed cart checkout, email registration and subscription mutation work", a
     && formatDate(response.request().postDataJSON().deliveryDate, "sr-cyrl") === dateLabel);
   await dateButton.click();
   const selectedQuote = await (await quoteResponse).json();
-  expect(new Date(`${selectedQuote.deliveryDate}T12:00:00Z`).getUTCDay()).toBe(5);
+  expect([2, 5]).toContain(new Date(`${selectedQuote.deliveryDate}T12:00:00Z`).getUTCDay());
   for (const line of selectedQuote.lines) expect(line.deliveryDates[0]).toBe(selectedQuote.deliveryDate);
   await page.locator('input[type="checkbox"][required]').check();
   const createdResponse = page.waitForResponse(response => response.url().endsWith("/api/checkout") && response.request().method() === "POST");

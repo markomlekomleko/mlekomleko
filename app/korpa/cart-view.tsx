@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useAnalytics } from "../components/analytics-provider";
 import { useCart } from "../components/cart-provider";
 import { DeliveryCityPicker } from "../components/delivery-city-picker";
+import { QuantityStepper } from "../components/quantity-stepper";
 import {
   cadenceLabel,
   fetchJson,
@@ -141,7 +142,7 @@ export function CartView() {
                 <div><h2><a href={`/proizvodi/${encodeURIComponent(item.slug)}`}>{item.name}</a></h2><p className="muted small-text">{line ? `${formatMoney(line.unitPriceMinor / 100, locale)} / ${line.unitLabel}` : item.unit}</p></div>
                 <label className="field"><span>Tip kupovine</span><select aria-label={`Tip kupovine za ${item.name}`} value={item.purchaseType} onChange={(event) => { const purchaseType = event.target.value as PurchaseType; updateItem(item.key, { purchaseType, cadence: purchaseType === "subscription" ? "weekly" : undefined }); }}><option value="one_time">Jednokratno</option><option value="subscription">Redovna dostava</option></select></label>
                 <div className="field"><span>Ritam</span><p className="small-text">{item.purchaseType === "one_time" ? "Jednom" : "Svake nedelje"}</p></div>
-                <label className="field"><span>Količina</span><input aria-label={`Količina za ${item.name}`} type="number" min={minimumUnits(item.unit)} max="99" value={item.quantity} onChange={(event) => updateItem(item.key, { quantity: Math.max(1, Number(event.target.value) || 1) })} /></label>
+                <div className="field"><span>Količina</span><QuantityStepper name={item.name} value={item.quantity} min={minimumUnits(item.unit)} onChange={(quantity) => updateItem(item.key, { quantity })} /></div>
                 <div className="cart-line-total"><p className="price">{line ? formatMoney(line.lineTotalMinor / 100, locale) : "…"}</p>{line && line.occurrences > 1 ? <small>{line.occurrences} isporuke u paketu</small> : null}<button className="text-button danger-text" type="button" onClick={() => removeItem(item.key)} aria-label={`Ukloni ${item.name} iz korpe`}>Ukloni</button></div>
               </article>
             );
@@ -151,7 +152,7 @@ export function CartView() {
         <aside className="card cart-summary" aria-labelledby="ukupno-title">
           <p className="eyebrow">Pregled</p>
           <h2 id="ukupno-title">Tvoja porudžbina</h2>
-          <DeliveryCityPicker withDates recurring={items.some((item) => item.purchaseType === "subscription")} />
+          <DeliveryCityPicker recurring={items.some((item) => item.purchaseType === "subscription")} />
           {quote?.lines.map((line, index) => <div className="summary-row small-text" key={`${line.productId}-${index}`}><span>{line.quantity} × {line.productName}<br /><small className="muted">{line.purchaseType === "one_time" ? "Jednokratno" : `${cadenceLabel(line.cadence ?? undefined)} · ${formatMoney(line.unitPriceMinor * line.quantity / 100, locale)} po dostavi`}{line.occurrences > 1 ? ` · ${line.occurrences} dostave u paketu` : ""}</small></span><strong>{formatMoney(line.lineTotalMinor / 100, locale)}</strong></div>)}
           <form className="promo-form" onSubmit={applyPromo}><label className="field"><span>Promo kod</span><div className="input-action"><input value={promoInput} onChange={(event) => setPromoInput(event.target.value)} placeholder="DOBRODOSLI10" /><button className="button secondary small" type="submit">Primeni</button></div></label></form>
           {orderBump ? <div className="order-bump"><div><small>Najbolje uz tvoju korpu</small><strong>＋ {orderBump.name}</strong><span>{formatMoney(orderBump.priceRsd, locale)} / {orderBump.unit}</span></div><button className="button small" type="button" onClick={() => addOrderBump(orderBump)}>Dodaj</button></div> : null}

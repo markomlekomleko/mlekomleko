@@ -18,11 +18,15 @@ export function GET(request: Request) {
     const end = addLocalDays(today, 180);
     const closed = await all<{ delivery_date: string }>("SELECT delivery_date FROM deliveries WHERE delivery_date >= ? AND delivery_date <= ? AND status != 'open'", today, end);
     const unavailable = new Set([...settings.holidays, ...closed.map(row => row.delivery_date)]);
-    const dates = Array.from({ length: 180 }, (_, index) => addLocalDays(today, index + 1)).filter(date =>
+    // Dates are offered for one month from today; if all of it is closed, the nearest later one.
+    const lastDay = addLocalDays(today, 31);
+    const open = Array.from({ length: 180 }, (_, index) => addLocalDays(today, index + 1)).filter(date =>
       weekdays.includes(new Date(`${date}T12:00:00Z`).getUTCDay()) &&
       !unavailable.has(date) &&
       now.getTime() < Date.parse(cutoffForDelivery(date, settings.cutoffHours, settings.deliveryLocalTime)),
     );
+    const month = open.filter((date) => date <= lastDay);
+    const dates = month.length ? month : open.slice(0, 1);
     return jsonResponse({ city: normalizedCity, weekdays, dates, cutoffHours: settings.cutoffHours });
   });
 }

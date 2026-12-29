@@ -9,8 +9,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAnalytics } from "./analytics-provider";
 import { useCart } from "./cart-provider";
 import { DeliveryCityPicker } from "./delivery-city-picker";
+import { QuantityStepper } from "./quantity-stepper";
 import {
-  MAX_QUANTITY,
   cadenceLabel,
   fetchJson,
   formatDate,
@@ -241,7 +241,7 @@ export function CartDrawer() {
               </div>
             ) : (
               <>
-                {atCheckout ? null : <DeliveryCityPicker withDates recurring={items.some((item) => item.purchaseType === "subscription")} />}
+                {atCheckout ? null : <DeliveryCityPicker recurring={items.some((item) => item.purchaseType === "subscription")} />}
                 <ul className="drawer-items">
                   {items.map((item) => {
                     const line = quote?.lines.find(
@@ -264,22 +264,7 @@ export function CartDrawer() {
                           {line && line.occurrences > 1 ? ` · ${line.occurrences} dostave u paketu` : ""}
                         </p>
                         <div className="drawer-item-controls">
-                          <label className="field drawer-item-qty">
-                            <span className="visually-hidden">{`Količina za ${item.name}`}</span>
-                            <input
-                              type="number"
-                              min={minimumUnits(item.unit)}
-                              max={MAX_QUANTITY}
-                              step={1}
-                              inputMode="numeric"
-                              value={item.quantity}
-                              onChange={(event) => {
-                                const value = Number(event.target.value);
-                                if (!Number.isInteger(value) || value < minimumUnits(item.unit) || value > MAX_QUANTITY) return;
-                                updateItem(item.key, { quantity: value });
-                              }}
-                            />
-                          </label>
+                          <QuantityStepper name={item.name} value={item.quantity} min={minimumUnits(item.unit)} onChange={(quantity) => updateItem(item.key, { quantity })} />
                           <label className="field">
                             <span className="visually-hidden">{`Način kupovine za ${item.name}`}</span>
                             <select

@@ -16,7 +16,8 @@ export const cowMilkPhoto = {
   ],
 } as const;
 export const goatMilkPhoto = {
-  src: "/images/catalog/kozje-mleko-foto-1.webp",
+  // The original photo reframed so the bottle is as large as the cow milk one.
+  src: "/images/catalog/kozje-mleko-foto-1-kadar.webp",
   alt: "Staklena flaša kozjeg mleka sa crnim čepom",
   gallery: [],
 } as const;

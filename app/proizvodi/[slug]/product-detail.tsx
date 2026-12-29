@@ -1,9 +1,7 @@
 "use client";
 
-import { ProductGallery } from "@/app/components/product-gallery";
+import { ProductPhotos } from "@/app/components/product-photos";
 import { useLocalize, useLocale } from "@/app/lib/i18n/client";
-/* eslint-disable @next/next/no-img-element -- Optimised catalog images and admin-managed image URLs are served directly. */
-
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useAnalytics } from "../../components/analytics-provider";
@@ -64,20 +62,11 @@ export function ProductDetail({
 
       <div className="product-detail">
         <div className="product-visual-column">
-          <div className="product-detail-media">
-            {product.imageUrl ? (
-              <img
-                src={product.imageUrl}
-                alt={product.imageAlt}
-                width="1080"
-                height="1080"
-                fetchPriority="high"
-              />
-            ) : (
-              <div className="product-placeholder">Fotografija uskoro</div>
-            )}
-          </div>
-          <ProductGallery images={product.gallery ?? []} name={product.name} />
+          {product.imageUrl ? (
+            <ProductPhotos images={[product.imageUrl, ...(product.gallery ?? [])]} alt={product.imageAlt} name={product.name} eager />
+          ) : (
+            <div className="product-detail-media"><div className="product-placeholder">Fotografija uskoro</div></div>
+          )}
           {product.ingredients || product.allergens || Object.keys(product.nutrition ?? {}).length ? <section className="admin-panel"><h2>Deklaracija</h2>{product.ingredients?<p>Sastojci: {product.ingredients}</p>:null}{product.allergens?<p><strong>Alergeni: {product.allergens}</strong></p>:null}{Object.keys(product.nutrition??{}).length?<table><caption>Nutritivne vrednosti na 100 ml/g</caption><tbody>{Object.entries(product.nutrition??{}).map(([key,value])=><tr key={key}><th>{key}</th><td>{value}</td></tr>)}</tbody></table>:null}</section>:null}
           <div className="product-quick-facts">
             <span>

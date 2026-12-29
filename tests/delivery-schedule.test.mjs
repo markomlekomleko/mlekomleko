@@ -32,7 +32,10 @@ test('calendar exposes Tuesday and Friday in Belgrade, Friday only in Novi Sad a
     const result = await request(`/api/delivery-options?${new URLSearchParams({city,postalCode})}`);
     assert.equal(result.status, 200, JSON.stringify(result.body));
     assert.deepEqual(result.body.weekdays, weekdays);
-    assert.ok(result.body.dates.length > 20);
+    // One month from today (client request, 29 Dec 2026), never further.
+    const limit = new RealDate(Date.now() + 32 * 86400000).toISOString().slice(0, 10);
+    assert.ok(result.body.dates.length >= weekdays.length * 3);
+    assert.ok(result.body.dates.every(date => date <= limit), result.body.dates.at(-1));
     assert.ok(result.body.dates.every(date => weekdays.includes(day(date))));
     assert.equal(result.body.dates[0], '2027-01-01');
   }

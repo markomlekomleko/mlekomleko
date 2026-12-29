@@ -702,9 +702,9 @@ export const catalog: Record<string, readonly [string, string]> = {
     "Sun",
     "Вс"
   ],
-  "Dostupni su samo izabrani dani dostave. Praznici, prošli datumi i zaključeni termini ne mogu da se izaberu.": [
-    "Only your chosen delivery days are available. Holidays, past dates and closed delivery dates cannot be selected.",
-    "Доступны только выбранные дни доставки. Праздники, прошедшие даты и закрытые маршруты выбрать нельзя."
+  "Dostupni su samo dani dostave za tvoj grad. Praznici, prošli datumi i zaključeni termini ne mogu da se izaberu.": [
+    "Only your city's delivery days are available. Holidays, past dates and closed delivery dates cannot be selected.",
+    "Доступны только дни доставки для вашего города. Праздники, прошедшие даты и закрытые маршруты выбрать нельзя."
   ],
   "Paket počinje": [
     "Your package starts",

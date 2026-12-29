@@ -83,7 +83,8 @@
   padding: 8px 14px;
   border-width: 2px;
   border-radius: 10px;
-  background: #efc760;
+  background: var(--cta);
+  color: #fff;
   box-shadow: 0 4px 14px #162b3933;
 }
 

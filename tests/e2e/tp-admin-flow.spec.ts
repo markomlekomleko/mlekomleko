@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { formatDate } from "../../app/lib/frontend";
 import {
-  adminOrdersFor, adminToken, adminUiLogin, buyOneTime, buySubscription, freshIp, newCustomer, noHorizontalScroll, rsd, weekdayOf, type Json } from "./tp-helpers";
+  adminOrdersFor, adminToken, adminUiLogin, buyOneTime, buySubscription, freshIp, newCustomer, noHorizontalScroll, rsd, addDaysIso, weekdayOf, type Json } from "./tp-helpers";
 
 // Phase 2 of TEST_PLAN.md, scope 5: the back office sees the new orders, marks the package paid and
 // prepares the delivery list. Every project uses its own far-away Tuesday so that locking the list
@@ -13,8 +13,8 @@ test("TP-5 admin: new orders are listed, the package is marked paid, the deliver
   await freshIp(context);
   const options = await (await request.get("/api/delivery-options?city=Beograd&postalCode=11000")).json();
   const tuesdays: string[] = options.dates.filter((date: string) => weekdayOf(date) === 2);
-  expect(tuesdays.length).toBeGreaterThan(PROJECTS.length + 1);
-  const firstDelivery = tuesdays[tuesdays.length - 1 - PROJECTS.indexOf(testInfo.project.name)];
+  // The shop offers one month; the far Tuesdays used here are counted on from the last offered one.
+  const firstDelivery = addDaysIso(tuesdays.at(-1)!, 7 * (18 + PROJECTS.indexOf(testInfo.project.name)));
   const id = crypto.randomUUID().slice(0, 8);
   const subscriber = { ...newCustomer("admin"), email: `tp-admin-${id}-sub@example.test`, fullName: `Admin Pretplatnik ${id}` };
   const single = { ...newCustomer("admin"), email: `tp-admin-${id}-one@example.test`, fullName: `Admin Jednokratni ${id}` };

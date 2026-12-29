@@ -177,7 +177,8 @@ test("TP-1d cart page: switching 2 L from one-time to subscription and changing 
   await expect(total).toContainText(rsd(1050));
   // One litre is below the minimum: the customer cannot go on to the checkout with it.
   await quantity.fill("1");
-  // The cart raises it back to the minimum of 2 L instead of letting a 1 L order through.
+  await quantity.blur();
+  // On leaving the field the cart returns to the minimum of 2 L instead of letting a 1 L order through.
   await expect(quantity).toHaveValue("2");
   await expect(total).toContainText(rsd(1050));
 });

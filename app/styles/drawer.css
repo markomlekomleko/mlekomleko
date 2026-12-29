@@ -154,7 +154,6 @@
    widest drawer), so with it the controls are always two even rows: quantity and type,
    then rhythm and Ukloni, and neither select is squeezed into clipping its label. */
 .drawer-item-controls .field { flex: 1 1 8rem; gap: 0; min-width: 0; }
-.drawer-item-controls .drawer-item-qty { flex: 0 0 5.5rem; }
 .drawer-item-controls .drawer-item-cadence { flex-basis: 12rem; }
 .drawer-item-controls input,
 .drawer-item-controls select { min-height: 44px; padding-block: 0.45rem; font-size: 0.88rem; }

@@ -4,8 +4,7 @@ import { useLocalize, useLocale } from "@/app/lib/i18n/client";
 import { useRef, useState, type FormEvent } from "react";
 import { fetchJson } from "../lib/frontend";
 import { goatMilkPhoto } from "../lib/milk-media";
-import Image from "next/image";
-import { ProductGallery } from "./product-gallery";
+import { ProductPhotos } from "./product-photos";
 
 /**
  * Goat milk is not on sale right now (spec 19 Nov 2026, §5). Its card stays in the shop,
@@ -40,16 +39,13 @@ export function GoatWaitlistCard() {
 
   return localize((
     <article className="configurator configurator-card goat-waitlist" data-kind="goat" data-available="false">
-      <div className="configurator-media">
-        <Image src={goatMilkPhoto.src} alt={goatMilkPhoto.alt} width={960} height={960} sizes="(min-width: 1024px) 540px, (min-width: 720px) 48vw, 92vw" />
-      </div>
+      <ProductPhotos images={[goatMilkPhoto.src, ...goatMilkPhoto.gallery]} alt={goatMilkPhoto.alt} name="Kozje mleko" />
       <div className="configurator-body">
-        <ProductGallery images={goatMilkPhoto.gallery} name="Kozje mleko" />
         <div className="configurator-head">
           <h3 className="configurator-title">Kozje mleko</h3>
           <p className="goat-waitlist-badge">Sezonski nedostupno</p>
         </div>
-        <p className="configurator-note">Kozje mleko je trenutno nedostupno zbog sezone jarenja. Ostavi nam svoj mejl i obavestićemo te čim ponovo bude dostupno.</p>
+        <p className="configurator-note"><strong>Čekaš kozje mleko?</strong><br />I mi! Ostavi nam svoj imejl i javićemo ti čim ponovo bude dostupno.</p>
         {state === "sent" ? (
           <p className="goat-waitlist-done" role="status">✓ Hvala! Javićemo ti se čim kozje mleko bude dostupno.</p>
         ) : (
@@ -57,7 +53,7 @@ export function GoatWaitlistCard() {
             <label className="field"><span>Tvoj email</span><input name="email" type="email" autoComplete="email" maxLength={254} required /></label>
             <div className="contact-trap" aria-hidden="true" data-no-translate><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
             <div aria-live="polite">{error ? <p className="configurator-error" role="alert">{error}</p> : null}</div>
-            <button className="button" type="submit" disabled={state === "busy"}>{state === "busy" ? "Šaljemo…" : "Obavesti me"}</button>
+            <button className="button" type="submit" disabled={state === "busy"}>{state === "busy" ? "Šaljemo…" : "Javi mi kad stigne"}</button>
           </form>
         )}
       </div>

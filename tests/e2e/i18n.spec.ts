@@ -102,8 +102,9 @@ for (const locale of languages) test(`${locale}: purchase, calendar and email si
   await page.locator(".calendar-trigger").click();
   const calendar = page.locator("#delivery-calendar");
   await expect(calendar).toHaveAccessibleName(t("Kalendar dostave"));
-  await calendar.getByRole("button", { name: t("Sledeći mesec") }).click();
-  await calendar.locator(".calendar-grid button:not(:disabled)").first().click();
+  const nextMonth = calendar.getByRole("button", { name: t("Sledeći mesec") });
+  if (await nextMonth.isEnabled()) await nextMonth.click();
+  await calendar.locator(".calendar-grid button:not(:disabled)").last().click();
   await page.locator('input[type="checkbox"][required]').check();
   const result = page.waitForResponse(response => response.url().endsWith("/api/checkout") && response.request().method() === "POST");
   await page.getByRole("button", { name: t("Potvrdi porudžbinu"), exact: true }).click();

@@ -36,6 +36,11 @@
   --blush: #dcebef;
   --teal: #2a6779;
   --go: #66bd15;
+  /* The call-to-action orange (client, 29 Dec 2026). White on it 4.5:1, navy only 2.5:1,
+     so its type is always white. */
+  --cta: #b85d24;
+  --cta-dark: #9a4b1b;
+  --cta-wash: #fae8da;
   --ink: var(--navy);
   --ink-2: #5d6675;
   /* Type on a filled --ink control: white on the page, navy once .on-brand flips --ink. */

@@ -43,12 +43,10 @@ export function OfferSection({
             <DeliveryCityPicker />
             <div className="offer-grid" data-count={offered.length + (goatWaitlist ? 1 : 0)}>
               {offered.map((product) => (
-                <ProductConfigurator key={product.id} product={product} delivery={delivery} loyaltyNote={false} />
+                <ProductConfigurator key={product.id} product={product} delivery={delivery} />
               ))}
               {goatWaitlist ? <GoatWaitlistCard /> : null}
             </div>
-            {/* One quiet line about the loyalty programme, no section of its own (§13). */}
-            <p className="offer-loyalty">💙 Pretplatnicima posle 12 realizovanih dostava poklanjamo 2 l mleka i dostavu.</p>
           </>
         ) : (
           <p className="notice">

@@ -12,7 +12,7 @@ test("the product page reaches price and purchase controls without a long scroll
   await page.goto("/proizvodi/sveze-kravlje-mleko-1l");
   await acceptNecessary(page);
 
-  const photograph = page.locator(".product-detail-media > img").first();
+  const photograph = page.locator(".product-photos-track img").first();
   const image = await photograph.boundingBox();
   expect(image!.y).toBeGreaterThan(0);
   expect(image!.height).toBeLessThan(page.viewportSize()!.height * 0.75);
@@ -76,7 +76,7 @@ test("the shop offers every active product with its own buying controls", async 
     await expect(card.locator(".configurator-actions button", { hasText: cyr("Napuni frižider") })).toBeEnabled();
     // The photograph must never push the price out of easy reach, whether it sits on
     // top of the card or in the portrait column beside the controls.
-    const photo = (await card.locator(".configurator-media, .carousel").first().boundingBox())!;
+    const photo = (await card.locator(".product-photos, .configurator-media").first().boundingBox())!;
     const price = (await card.locator(".purchase-types").boundingBox())!;
     expect(price.y - photo.y).toBeLessThanOrEqual(page.viewportSize()!.height * 0.75);
   }

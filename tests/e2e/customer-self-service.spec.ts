@@ -162,13 +162,10 @@ test("admin edits an existing one-time order using the same server quote", async
   });
   const storefront = await (await page.request.get("/api/storefront")).json();
   const product = storefront.products.find((value: { id: string }) => value.id === "prod_kravlje_1l");
-  const earliestDate = new Date(
-    Date.parse(storefront.delivery.deliveryDate + "T12:00:00Z") + 35 * 86400000,
-  ).toISOString().slice(0, 10);
-  // Earlier admin scenarios can close routes; use a genuinely open future date.
+  // Earlier admin scenarios can close near routes, and the shop offers one month only:
+  // take a route day two weeks past the last offered one.
   const schedule = await (await page.request.get("/api/delivery-options?city=Beograd&postalCode=11000")).json();
-  const deliveryDate = schedule.dates.find((date: string) => date >= earliestDate);
-  expect(deliveryDate).toBeTruthy();
+  const deliveryDate = new Date(Date.parse(`${schedule.dates.at(-1)}T12:00:00Z`) + 14 * 86400000).toISOString().slice(0, 10);
   const response = await page.request.post("/api/checkout", {
     headers: { Origin: origin, "Idempotency-Key": crypto.randomUUID() },
     data: {

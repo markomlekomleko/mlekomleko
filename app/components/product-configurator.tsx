@@ -7,6 +7,8 @@ import { useEffect, useId, useState } from "react";
 import { useAnalytics } from "./analytics-provider";
 import { useCart } from "./cart-provider";
 import { milkKind } from "../lib/milk-media";
+import { ProductPhotos } from "./product-photos";
+import { SubscriberGift } from "./subscriber-gift";
 import {
   MAX_QUANTITY,
   cadenceLabel,
@@ -51,14 +53,11 @@ export function ProductConfigurator({
   product,
   delivery,
   layout = "card",
-  loyaltyNote = true,
   onSelectionChange,
 }: {
   product: Product;
   delivery: DeliveryWindow;
   layout?: ConfiguratorLayout;
-  /** The loyalty line under the subscription choice (shop); the home page says it once under the section instead. */
-  loyaltyNote?: boolean;
   onSelectionChange?: (selection: { label: string; totalRsd: number; addToCart: () => void; disabled: boolean }) => void;
 }) {
   const localize = useLocalize();
@@ -95,8 +94,6 @@ export function ProductConfigurator({
   };
   const shippingPerVisit = feePerVisit(goodsTotal);
   const shippingTotal = shippingPerVisit * visits;
-  const subscriptionGoods = product.subscriptionPriceRsd * quantity * occurrences;
-  const subscriptionTotal = subscriptionGoods + feePerVisit(subscriptionGoods) * occurrences;
   const purchaseTotal = goodsTotal + shippingTotal;
   /** What a subscriber saves per unit against the one-time price. */
   const saving = Math.max(0, product.priceRsd - product.subscriptionPriceRsd);
@@ -194,7 +191,9 @@ export function ProductConfigurator({
 
   return localize((
     <article className={`configurator configurator-${layout}`} data-available={product.available} data-kind={kind ?? undefined}>
-      {product.imageUrl ? (
+      {kind && product.imageUrl ? (
+        compact ? <ProductPhotos images={[product.imageUrl, ...(product.gallery ?? [])]} alt={product.imageAlt} name={product.name} href={href} /> : null
+      ) : product.imageUrl ? (
         <a className="configurator-media" href={href} aria-label={`Detalji: ${product.name}`}>
           <img src={product.imageUrl} alt={product.imageAlt} width="1199" height="1312" loading="lazy" />
         </a>
@@ -233,8 +232,8 @@ export function ProductConfigurator({
                   <span className="purchase-type-name">Pretplata</span>
                   {subscriptionAvailable ? (
                     <>
-                      <strong>{formatMoney(subscriptionTotal, locale)}</strong>
-                      <small>{shippingKnown ? `Ceo paket sa dostavom · ${occurrences} isporuke` : `Mleko za ceo paket · ${occurrences} isporuke`}</small>
+                      <strong>{`${formatMoney(product.subscriptionPriceRsd, locale)}/${litres ? "l" : product.unit}`}</strong>
+                      <small>{`Paket od ${occurrences} nedeljne dostave`}</small>
                     </>
                   ) : null}
                   {saving > 0 ? <small className="purchase-type-badge">{`Uštediš ${formatMoney(saving, locale)} po litru`}</small> : null}
@@ -313,8 +312,14 @@ export function ProductConfigurator({
                   <strong>{shippingTotal > 0 ? formatMoney(shippingTotal, locale) : "Besplatno"}</strong>
                 </p>
               ) : <p className="configurator-occurrences">Dostava se obračunava u korpi.</p>}
+              {subscriptionSelected && shippingKnown ? (
+                <p>
+                  <span>Jedna isporuka sa dostavom</span>
+                  <strong>{formatMoney(perDelivery + shippingPerVisit, locale)}</strong>
+                </p>
+              ) : null}
               <p className="configurator-package-total">
-                <span>{subscriptionSelected ? shippingKnown ? "Ukupno za ceo paket" : "Mleko za ceo paket" : shippingKnown ? "Ukupno po isporuci" : "Ukupno za proizvode"}</span>
+                <span>{subscriptionSelected ? shippingKnown ? "Ukupno za ceo paket" : "Mleko za ceo paket" : shippingKnown ? "Ukupno sa dostavom" : "Ukupno za proizvode"}</span>
                 <strong>{formatMoney(purchaseTotal, locale)}</strong>
               </p>
               {subscriptionSelected && saving > 0 ? <p className="configurator-saving">{`Na mleku štediš ${formatMoney(saving * quantity * visits, locale)} za ceo paket.`}</p> : null}
@@ -324,11 +329,16 @@ export function ProductConfigurator({
             {subscriptionSelected ? (
               <div className="configurator-subscription-note">
                 <strong>Svake nedelje na tvoja vrata</strong>
-                <p>Redovna dostava, koju možeš da izmeniš, pauziraš ili otkažeš kad god poželiš.</p>
-                <p className="configurator-hint">{`Izmene predstojeće dostave važe samo do roka od ${delivery.cutoffHours} sati pre početka ture.`}</p>
-                {loyaltyNote ? <p className="configurator-loyalty">💙 Posle 12 realizovanih dostava poklanjamo ti 2 l mleka i dostavu.</p> : null}
+                <ul>
+                  <li>Dodaj proizvode u dostavu</li>
+                  <li>Preskoči dostavu, ne gubiš je</li>
+                  <li>Pauziraj ili otkaži pretplatu</li>
+                </ul>
+                <p className="configurator-hint">{`Izmene do ${delivery.cutoffHours} sati pre početka ture.`}</p>
               </div>
             ) : null}
+
+            {subscriptionSelected ? <SubscriberGift /> : null}
 
             <div className="configurator-actions">
               <button className="button" type="button" disabled={!ready} onClick={addToCart}>

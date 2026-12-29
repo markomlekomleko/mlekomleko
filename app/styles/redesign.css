@@ -128,14 +128,14 @@ img.offer-stamp {
   text-transform: uppercase;
 }
 /* "Napuni frižider" is the one action in the card, so it gets the one warm colour on
-   the page: butter yellow with navy text (contrast ≈ 9:1), a thick navy outline, a
+   the page: the brand orange with white text (4.5:1), a thick navy outline, a
    chunky offset shadow like the logo sticker, and an arrow that nudges on hover. */
 .configurator-card[data-kind] .configurator-actions .button {
   gap: 10px;
   min-height: 60px;
   border: 3px solid var(--navy);
-  background: #f6c945;
-  color: var(--navy);
+  background: var(--cta);
+  color: #fff;
   font-size: 1.05rem;
   font-weight: 900;
   letter-spacing: 0.04em;
@@ -151,8 +151,8 @@ img.offer-stamp {
 }
 .configurator-card[data-kind] .configurator-actions .button:not(:disabled):hover {
   border-color: var(--navy);
-  background: #ffd75e;
-  color: var(--navy);
+  background: var(--cta-dark);
+  color: #fff;
   transform: translateY(-2px);
   box-shadow: 0 7px 0 var(--navy);
 }
@@ -895,8 +895,8 @@ button.button { border-radius: 999px; }
   padding: 14px clamp(20px, 4.5vw, 40px);
   border: 2px solid var(--navy);
   border-radius: 5px;
-  background: #efc760;
-  color: var(--navy);
+  background: var(--cta);
+  color: #fff;
   font-family: var(--ff-display);
   font-size: clamp(0.95rem, 2.3vw, 1.25rem);
   font-weight: 900;
@@ -905,7 +905,7 @@ button.button { border-radius: 999px; }
   text-decoration: none;
   transition: background-color 0.15s ease;
 }
-.hero-slide-action:hover { background: #ffdb7e; color: var(--navy); }
+.hero-slide-action:hover { background: var(--cta-dark); color: #fff; }
 .hero-slide-action:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
 .hero-arrow {

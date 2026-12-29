@@ -225,7 +225,7 @@ test("public catalog and product content are present in server-rendered HTML", a
   assert.match(productHtml, /"priceCurrency":"RSD"/);
   assert.match(productHtml, /"price":"250\.00"/);
   assert.match(productHtml, /"@type":"BreadcrumbList"/);
-  assert.match(productHtml, /width="1080" height="1080"/);
+  assert.match(productHtml, /width="1200" height="1200"/);
   assert.doesNotMatch(productHtml, /Učitavamo proizvod|Учитавамо производ/);
 });
 

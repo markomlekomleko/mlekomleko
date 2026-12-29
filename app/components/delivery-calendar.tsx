@@ -20,7 +20,7 @@ export function DeliveryCalendar({ schedule, value, onChange, recurring }: {
   const [open, setOpen] = useState(false);
   const [month, setMonth] = useState((value || schedule.dates[0] || "").slice(0, 7));
   const selectedDay = value ? weekday(value) : undefined;
-  const dates = schedule.dates.filter(date => selectedDay === undefined || weekday(date) === selectedDay);
+  const dates = schedule.dates;
   const available = new Set(dates);
   const firstMonth = dates[0]?.slice(0, 7) ?? "";
   const lastMonth = dates.at(-1)?.slice(0, 7) ?? "";
@@ -67,7 +67,7 @@ export function DeliveryCalendar({ schedule, value, onChange, recurring }: {
               return <button key={date} type="button" disabled={!available.has(date)} aria-label={formatDate(date, locale)} aria-pressed={date === value} onClick={() => { onChange(date); setOpen(false); }}>{i + 1}</button>;
             })}
           </div>
-          <p className="muted small-text">Dostupni su samo izabrani dani dostave. Praznici, prošli datumi i zaključeni termini ne mogu da se izaberu.</p>
+          <p className="muted small-text">Dostupni su samo dani dostave za tvoj grad. Praznici, prošli datumi i zaključeni termini ne mogu da se izaberu.</p>
         </div> : null}
         <p className="small-text" aria-live="polite">{recurring ? "Paket počinje" : "Dostava stiže"} <strong>{formatDate(value, locale)}</strong>. {recurring ? "Sve datume vidiš u pregledu porudžbine." : ""}</p>
       </>}

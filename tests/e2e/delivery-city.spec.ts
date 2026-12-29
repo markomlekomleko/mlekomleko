@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { formatDate } from "../../app/lib/frontend";
 import { cyr } from "./cyr";
-import { acceptNecessary, addMilkFromShop, freshIp, noHorizontalScroll, weekdayOf } from "./tp-helpers";
+import { acceptNecessary, addDaysIso, addMilkFromShop, freshIp, noHorizontalScroll, weekdayOf } from "./tp-helpers";
 
 // Client request, 28 Dec 2026: "Napuni frižider" opens the cart at once, and the delivery
 // city is asked first because Novi Sad gets milk only on Fridays.
@@ -19,17 +19,23 @@ test("city picked in the shop drives the dates in the drawer, the cart and check
   const drawer = page.locator(".cart-drawer");
   await expect(drawer).toHaveAttribute("data-open", "true");
   await expect(drawer.getByRole("button", { name: cyr("Novi Sad") })).toHaveAttribute("aria-pressed", "true");
-  const dates = drawer.getByLabel(cyr("Datum dostave"));
-  const values = () => dates.locator("option").evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value));
+  // Every open date of the next month, from the calendar that a tap on the city opens.
+  const month = drawer.getByRole("region", { name: cyr("Kalendar dostave") });
+  const today = new Date().toISOString().slice(0, 10);
+  const byLabel = new Map(Array.from({ length: 70 }, (_, i) => addDaysIso(today, i - 1)).map((date) => [formatDate(date, "sr-cyrl"), date]));
+  const values = async () => (await month.locator("button:not(:disabled)").evaluateAll((buttons) => buttons.map((button) => button.getAttribute("aria-label")!))).map((label) => byLabel.get(label)!);
+  await expect(month).toHaveCount(0);
+  await drawer.getByRole("button", { name: cyr("Novi Sad") }).click();
   const fridays = await values();
   expect(fridays.length).toBeGreaterThan(1);
-  expect(fridays.every((date) => weekdayOf(date) === 5)).toBe(true);
+  expect(fridays.every((date) => weekdayOf(date) === 5 && date <= addDaysIso(today, 32))).toBe(true);
   await expect(drawer.locator(".cart-drawer-foot")).toContainText(formatDate(fridays[0], "sr-cyrl"));
 
   await drawer.getByRole("button", { name: cyr("Beograd") }).click();
   await expect.poll(async () => (await values()).some((date) => weekdayOf(date) === 2)).toBe(true);
   await drawer.getByRole("button", { name: cyr("Novi Sad") }).click();
-  await dates.selectOption(fridays[1]);
+  await month.getByRole("button", { name: formatDate(fridays[1], "sr-cyrl") }).click();
+  await expect(month).toHaveCount(0);
   const picked = formatDate(fridays[1], "sr-cyrl");
   await expect(drawer.locator(".cart-drawer-foot")).toContainText(picked);
   await page.screenshot({ path: `test-results/city-drawer-${page.viewportSize()!.width}.png` });
@@ -77,7 +83,7 @@ test("without a city the drawer opens but never shows a delivery date", async ({
   const drawer = page.locator(".cart-drawer");
   await expect(drawer).toHaveAttribute("data-open", "true");
   await expect(drawer.locator(".cart-drawer-foot")).toContainText(cyr("Izaberi grad da vidiš datum dostave."));
-  await expect(drawer.locator(".delivery-city select")).toHaveCount(0);
+  await expect(drawer.locator(".calendar-toggle")).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(drawer).toHaveAttribute("data-open", "false");
   // Its parked position can differ by a few pixels; what matters is that it is not shown.
